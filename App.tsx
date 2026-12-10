@@ -219,31 +219,11 @@ function Q({ id, onOpen }: { id: string; onOpen: (id: string) => void }) {
 }
 function LogoMark({ size = 48 }: { size?: number }) {
   return (
-    <span
-      aria-hidden="true"
-      style={{
-        width: size,
-        height: size,
-        borderRadius: '50%',
-        background: 'linear-gradient(135deg, #FFE27A 0%, #F7931A 45%, #B87300 75%, #FFD977 100%)',
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        flexShrink: 0,
-      }}
-    >
-      <span
-        style={{
-          fontSize: Math.round(size * 0.58),
-          fontWeight: 900,
-          color: '#201200',
-          lineHeight: 1,
-          fontFamily: 'Arial, sans-serif',
-        }}
-      >
-        Z
-      </span>
-    </span>
+    <img
+      src="/logo.png"
+      alt="ZER0"
+      style={{ width: size, height: size, borderRadius: '50%', objectFit: 'cover', display: 'block', flexShrink: 0 }}
+    />
   );
 }
 function makePaymentId() {
