@@ -576,7 +576,7 @@ export default function App() {
 
       <header data-safe-area-sticky-top style={{ top: 'var(--safe-area-inset-top)' }} className="sticky z-40 border-b border-[#262626] bg-[#080808]/95 backdrop-blur">
         <div className="mx-auto flex max-w-[1180px] flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2 sm:px-5">
-          <a href="#top" className="flex items-center gap-2 min-w-0" aria-label="ZER0 BLOCKCHAIN home"><LogoMark size={48} /><span className="min-w-0 leading-none"><span className="pixel zer0-wordmark block text-[11px] leading-tight">ZERØ BLOCKCHAIN</span><span className="mono block text-[9px] text-[#D6FF57]">@zer0blockchain</span></span></a>
+          <a href="#top" className="flex items-center gap-2 min-w-0" aria-label="ZER0 BLOCKCHAIN home"><LogoMark size={48} /><span className="min-w-0 leading-none"></span></a>
           <span className="chip mono hidden items-center gap-1 text-[10px] text-[#D6FF57] md:flex"><Shield size={11} /> ZER0 BLOCKCHAIN - QUANTUM RESISTANT • ML-DSA-65 <Q id="quantum" onOpen={setPop} /></span>
           <div className="ml-auto flex flex-wrap items-center gap-2">
             <span className="mono text-[11px]">Price <b className="text-[#F7931A]">${fmt2(live.price)}</b></span>
@@ -606,10 +606,10 @@ export default function App() {
               <LogoMark size={120} />
               <div className="min-w-0">
                 <span className="pixel zer0-wordmark block leading-none" style={{ fontSize: 'clamp(20px, 4.6vw, 34px)' }}>ZERØ BLOCKCHAIN</span>
-                <span className="mono mt-2 block text-[11px] font-bold text-[#D6FF57] sm:text-[12px]">Quantum Resistant Blockchain | @zer0blockchain</span>
+                <span className="mono mt-2 block text-[11px] font-bold text-[#D6FF57] sm:text-[12px]">Quantum Resistant Blockchain</span>
               </div>
             </div>
-            <div className="mb-3 flex flex-wrap gap-2"><span className="chip mono text-[10px] text-[#D6FF57]">ECDSA + ML-DSA-65</span><span className="chip mono text-[10px]">LIQUIDITY LOCKED</span><span className="chip mono text-[10px]">NO RUG BY ARCHITECTURE</span><span className="chip mono text-[10px] text-[#F7931A]">BITCOIN ONLY • GLOBAL • ENGLISH</span><span className="chip mono text-[10px] text-[#D6FF57]">@zer0blockchain</span></div>
+            <div className="mb-3 flex flex-wrap gap-2"><span className="chip mono text-[10px] text-[#D6FF57]">ECDSA + ML-DSA-65</span><span className="chip mono text-[10px]">LIQUIDITY LOCKED</span><span className="chip mono text-[10px]">NO RUG BY ARCHITECTURE</span><span className="chip mono text-[10px] text-[#F7931A]">BITCOIN ONLY • GLOBAL • ENGLISH</span></div>
             <h1 className="max-w-[760px] font-bold leading-[0.98] tracking-tight" style={{ fontSize: 'clamp(36px, 7vw, 72px)' }}>Bitcoin fell on quantum fear. <span className="pixel zer0-wordmark" style={{ fontSize: 'clamp(24px, 4.6vw, 48px)' }}>ZERØ BLOCKCHAIN</span> <span className="text-[#F7931A]">was born post-quantum.</span></h1>
             <p className="mt-4 max-w-[660px] text-[14px] text-[#c9c9c6] sm:text-[15px]">ECDSA + ML-DSA-65. The same standard used by Cloudflare. Locked liquidity. No rug by architecture. Payments in Bitcoin only.</p>
             <p className="mt-2 max-w-[660px] text-[12px] text-[#D6FF57] font-bold">Real BTC capture is live. Capturing continues after launch. Only Founders are limited to 100.</p>
@@ -1114,7 +1114,7 @@ export default function App() {
           </section>
         </div>
         <div className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-4 px-3 py-6 sm:px-5">
-          <div className="flex items-center gap-3"><LogoMark size={64} /><span className="leading-none"><b className="pixel zer0-wordmark block text-[13px] leading-tight">ZERØ BLOCKCHAIN</b><span className="mono mt-1 block text-[10px] text-[#D6FF57]">@zer0blockchain</span><span className="mono block text-[10px] text-[#a8a8a5]">ZER0 BLOCKCHAIN - Quantum Resistant Blockchain</span></span></div>
+          <div className="flex items-center gap-3"><LogoMark size={64} /><span className="leading-none"><b className="pixel zer0-wordmark block text-[13px] leading-tight">ZERØ BLOCKCHAIN</b><span className="mono block text-[10px] text-[#a8a8a5]">ZER0 BLOCKCHAIN - Quantum Resistant Blockchain</span></span></div>
           <nav className="flex flex-wrap gap-4 text-[11px] font-semibold"><a href="#cause" className="hover:text-[#F7931A]">Cause</a><a href="#clube" className="hover:text-[#F7931A]">Club</a><a href="#fabrica" className="hover:text-[#F7931A]">Factory</a><a href="#anti-rug" className="hover:text-[#F7931A]">Anti-Rug</a><a href="#security-secondary" className="hover:text-[#F7931A]">Security</a><a href="#whitepaper" className="hover:text-[#F7931A]">Whitepaper</a><a href="#roadmap" className="hover:text-[#F7931A]">Roadmap</a></nav>
           <div className="max-w-[520px] text-left">
             <p className="mono text-[10px] text-[#a8a8a5]">Manifesto v5 LOCKED • Illustrative simulations • Bitcoin only</p>
