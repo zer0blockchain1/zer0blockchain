@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import logoUrl from 'container:///mnt/data/src/assets/4bc53d0004b450d0-img-u7536537732205605356-1.png';
 import { Shield, ShieldCheck, Zap, Coins, Lock, Flame, Users, Building2, ArrowRight, Check, Sparkles, X, ChevronDown, Bitcoin, QrCode, ExternalLink, Radio, Wallet, BadgeCheck, BookOpen, Languages, Rocket, Landmark, Store, Bot, Cpu, Globe2, Copy, Clock, HeartHandshake, KeyRound, Landmark as LandmarkIcon, Timer, Home, Search, LayoutGrid, Layers, Smartphone, Gift, Droplets, GraduationCap, Code2, TrendingUp, Trophy } from 'lucide-react';
 
 const fmt = (n: number) => new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(n);
@@ -226,21 +225,27 @@ function LogoMark({ size = 48 }: { size?: number }) {
         width: size,
         height: size,
         borderRadius: '50%',
-        padding: Math.max(2, Math.round(size * 0.04)),
         background: 'linear-gradient(135deg, #FFE27A 0%, #F7931A 45%, #B87300 75%, #FFD977 100%)',
         display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
         flexShrink: 0,
       }}
     >
-      <img
-        src={logoUrl}
-        alt=""
-        style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover', display: 'block' }}
-      />
+      <span
+        style={{
+          fontSize: Math.round(size * 0.58),
+          fontWeight: 900,
+          color: '#201200',
+          lineHeight: 1,
+          fontFamily: 'Arial, sans-serif',
+        }}
+      >
+        Z
+      </span>
     </span>
   );
 }
-
 function makePaymentId() {
   const n = 1000 + Math.floor(Math.random() * 9000);
   return { id: `ZER0-${n}`, suffix: n };
