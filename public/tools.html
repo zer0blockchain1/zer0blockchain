@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>ZER0 Tools — Quantum Score + Anti-Rug Score</title>
+<meta name="description" content="Free tools from ZER0 — the blockchain you mine from your phone. Check your quantum & self-custody readiness and spot rug-pull red flags. Runs 100% in your browser.">
+<style>
+:root{
+  --bg:#050505; --panel:#0d0d0d; --panel2:#131313; --line:#262626; --line2:#383838;
+  --ink:#f5f2ec; --muted:#a8a29a; --faint:#6f6a63;
+  --orange:#F7931A; --orange-dim:#8a5410; --red:#ff5347; --amber:#ffb224; --green:#3ddc84;
+  --radius:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:auto}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  background-image:radial-gradient(circle,#1c1a17 1px,transparent 1px);
+  background-size:26px 26px;
+}
+button{font:inherit;cursor:pointer;min-height:48px}
+a{color:var(--orange)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+/* ---------- header ---------- */
+header{border-bottom:1px solid var(--line);background:rgba(5,5,5,.92);position:sticky;top:0;z-index:20;backdrop-filter:blur(8px)}
+.header-in{display:flex;align-items:center;gap:16px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
+.logo{font-size:30px;font-weight:900;letter-spacing:.02em;line-height:1}
+.logo .zero{color:var(--orange)}
+.logo-sub{font-size:12.5px;color:var(--muted);margin-top:3px}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.lang-toggle{display:flex;border:1px solid var(--line2);border-radius:999px;overflow:hidden}
+.lang-toggle button{background:transparent;color:var(--muted);border:0;padding:0 16px;font-weight:700;font-size:14px;min-height:40px}
+.lang-toggle button[aria-pressed="true"]{background:var(--orange);color:#140b00}
+.free-pill{border:1px solid var(--orange-dim);color:var(--orange);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+
+/* ---------- hero ---------- */
+.hero{padding:52px 0 8px}
+.hero h1{font-size:clamp(34px,6vw,58px);line-height:1.04;letter-spacing:-.02em;margin:0 0 16px;font-weight:900;max-width:16ch}
+.hero h1 .hl{color:var(--orange)}
+.hero p.lede{font-size:clamp(16px,2.4vw,19px);color:var(--muted);max-width:62ch;margin:0 0 22px}
+.trust-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px}
+.trust{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;font-size:13.5px;color:var(--ink)}
+.trust svg{flex:none}
+.trust.warn{border-color:#5a2b12;color:#ffb37a}
+
+/* ---------- tool cards ---------- */
+.tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:28px 0 8px}
+@media(max-width:720px){.tool-grid{grid-template-columns:1fr}}
+.tool-card{
+  text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:24px;color:var(--ink);width:100%;transition:border-color .15s,transform .15s;
+}
+.tool-card:hover{border-color:var(--orange-dim)}
+.tool-card[aria-pressed="true"]{border-color:var(--orange);background:var(--panel2)}
+.tool-card .kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--orange);font-weight:800}
+.tool-card h2{font-size:26px;margin:8px 0 8px;letter-spacing:-.01em}
+.tool-card p{color:var(--muted);margin:0 0 16px;font-size:15px}
+.tool-card .meta{display:flex;gap:14px;font-size:13px;color:var(--faint);flex-wrap:wrap}
+.tool-card .go{margin-top:18px;display:inline-flex;align-items:center;gap:8px;font-weight:800;color:var(--orange)}
+
+/* ---------- panel / quiz ---------- */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(20px,4vw,36px);margin:20px 0 8px;scroll-margin-top:118px}
+.panel h2{margin:0 0 10px;font-size:clamp(24px,4vw,32px);letter-spacing:-.01em}
+.panel .sub{color:var(--muted);max-width:66ch;margin:0 0 18px}
+.check-list{list-style:none;padding:0;margin:0 0 22px;display:grid;gap:10px}
+.check-list li{display:flex;gap:10px;color:var(--muted);font-size:15px}
+.check-list li::before{content:"";flex:none;width:8px;height:8px;border-radius:2px;background:var(--orange);margin-top:8px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:12px;
+  padding:13px 22px;font-weight:800;font-size:16px;border:1px solid transparent;text-decoration:none;min-height:52px;
+}
+.btn-primary{background:var(--orange);color:#160c00}
+.btn-primary:hover{background:#ffa63d}
+.btn-ghost{background:transparent;color:var(--ink);border-color:var(--line2)}
+.btn-ghost:hover{border-color:var(--orange)}
+.btn-row{display:flex;flex-wrap:wrap;gap:12px}
+.field label{display:block;font-weight:700;margin-bottom:8px;font-size:15px}
+.field .hint{color:var(--faint);font-size:13px;font-weight:400}
+.field input{
+  width:100%;background:#080808;border:1px solid var(--line2);border-radius:12px;color:var(--ink);
+  padding:14px 16px;font-size:16px;min-height:52px;margin-bottom:20px;
+}
+.field input:focus{outline:2px solid var(--orange);outline-offset:1px}
+
+.progress-wrap{margin-bottom:22px}
+.progress-top{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:8px}
+.progress{height:8px;background:#1e1c1a;border-radius:99px;overflow:hidden}
+.progress-bar{height:100%;background:var(--orange);border-radius:99px;transition:width .3s ease}
+.q-text{font-size:clamp(21px,3.6vw,28px);font-weight:800;letter-spacing:-.01em;line-height:1.25;margin:0 0 8px}
+.q-help{color:var(--muted);margin:0 0 20px;font-size:15px;max-width:64ch}
+.options{display:grid;gap:11px}
+.option{
+  text-align:left;background:#090909;border:1px solid var(--line2);color:var(--ink);border-radius:14px;
+  padding:16px 18px;font-size:16px;line-height:1.4;width:100%;display:flex;gap:12px;align-items:flex-start;
+}
+.option:hover{border-color:var(--orange)}
+.option .dot{flex:none;width:20px;height:20px;border:2px solid var(--line2);border-radius:50%;margin-top:2px}
+.option.selected{border-color:var(--orange);background:#1a1206}
+.option.selected .dot{border-color:var(--orange);background:var(--orange);box-shadow:inset 0 0 0 3px #1a1206}
+.quiz-nav{display:flex;justify-content:space-between;gap:12px;margin-top:24px}
+.quiz-nav .btn{min-width:130px}
+@media(max-width:520px){.quiz-nav .btn{min-width:0;flex:1}}
+
+/* ---------- result ---------- */
+.result-head{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;margin-bottom:8px}
+@media(max-width:620px){.result-head{grid-template-columns:1fr;justify-items:center;text-align:center}}
+.ring-wrap{position:relative;width:196px;height:196px;flex:none}
+.ring-wrap svg{transform:rotate(-90deg)}
+.ring-track{fill:none;stroke:#232120;stroke-width:13}
+.ring-fill{fill:none;stroke:var(--orange);stroke-width:13;stroke-linecap:round;transition:stroke-dashoffset 1s ease}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-score{font-size:58px;font-weight:900;line-height:1;letter-spacing:-.03em}
+.ring-of{color:var(--faint);font-size:14px;font-weight:700}
+.band{display:inline-block;border-radius:999px;padding:6px 14px;font-weight:800;font-size:14px;margin-bottom:10px;border:1px solid}
+.band.bad{color:var(--red);border-color:#5c201b;background:#1d0a08}
+.band.mid{color:var(--amber);border-color:#5c4413;background:#1d1503}
+.band.good{color:var(--green);border-color:#17452c;background:#06170d}
+.result-head h2{margin:0 0 8px}
+.result-head p{color:var(--muted);margin:0;max-width:56ch}
+.semantics{font-size:13.5px;color:var(--faint);margin-top:10px}
+.section-title{font-size:19px;font-weight:800;margin:30px 0 14px;display:flex;align-items:center;gap:10px}
+.section-title::after{content:"";flex:1;height:1px;background:var(--line)}
+.risk-list{display:grid;gap:12px}
+.risk{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:#090909}
+.risk h3{margin:0 0 6px;font-size:16px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.risk p{margin:0;color:var(--muted);font-size:14.5px}
+.risk .tag{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;border-radius:6px;padding:3px 8px}
+.tag.red{color:var(--red);background:#2a0f0c}
+.tag.amber{color:var(--amber);background:#2a1e05}
+.tag.green{color:var(--green);background:#0a2415}
+.tag.orange{color:var(--orange);background:#2a1a05}
+.steps{counter-reset:step;list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.steps li{display:flex;gap:14px;border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:#090909;color:var(--muted);font-size:15px}
+.steps li::before{
+  counter-increment:step;content:counter(step);flex:none;width:30px;height:30px;border-radius:50%;
+  background:var(--orange);color:#160c00;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:15px;
+}
+.steps li strong{color:var(--ink)}
+.explain{border:1px solid var(--orange-dim);background:#150e04;border-radius:14px;padding:18px 20px;color:#e8dcc8;font-size:15px}
+.explain h3{margin:0 0 8px;color:var(--orange);font-size:16px}
+.explain p{margin:0 0 10px}
+.explain p:last-child{margin-bottom:0}
+.all-clear{border:1px solid #17452c;background:#06170d;border-radius:14px;padding:16px 18px;color:#b9ecd2;font-size:15px}
+
+/* ---------- CTA / footer ---------- */
+.cta{margin:34px 0 8px;border:1px solid var(--orange-dim);border-radius:var(--radius);padding:clamp(22px,4vw,34px);background:linear-gradient(160deg,#1a1002,#0d0d0d 60%)}
+.cta h2{margin:0 0 10px;font-size:clamp(22px,3.6vw,30px)}
+.cta p{color:var(--muted);max-width:64ch;margin:0 0 20px}
+.socials{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.socials a{
+  border:1px solid var(--line2);border-radius:999px;padding:10px 16px;color:var(--ink);
+  text-decoration:none;font-weight:700;font-size:14px;min-height:44px;display:inline-flex;align-items:center;gap:8px;
+}
+.socials a:hover{border-color:var(--orange);color:var(--orange)}
+footer{border-top:1px solid var(--line);margin-top:44px;padding:28px 0 40px;color:var(--faint);font-size:13.5px}
+footer p{max-width:78ch;margin:0 0 10px}
+footer .brand{color:var(--muted);font-weight:700}
+.toast{
+  position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,16px);background:#1c1a17;border:1px solid var(--orange-dim);color:var(--ink);
+  border-radius:12px;padding:13px 20px;font-weight:700;font-size:15px;opacity:0;pointer-events:none;
+  transition:opacity .25s,transform .25s;z-index:50;max-width:calc(100vw - 32px);text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+[hidden]{display:none !important}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){
+  *{transition:none !important;scroll-behavior:auto !important}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap header-in">
+    <div>
+      <div class="logo">ZER<span class="zero">0</span> <span style="font-size:15px;color:var(--muted);font-weight:800;letter-spacing:.14em">TOOLS</span></div>
+      <div class="logo-sub" data-i18n="descriptor">ZER0 — the blockchain you mine from your phone</div>
+    </div>
+    <div class="header-right">
+      <span class="free-pill" data-i18n="free">Free</span>
+      <div class="lang-toggle" role="group" aria-label="Language / Idioma">
+        <button type="button" id="lang-en" aria-pressed="true">EN</button>
+        <button type="button" id="lang-pt" aria-pressed="false">PT-BR</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1 data-i18n-html="heroTitle">How exposed is your crypto, <span class="hl">really?</span></h1>
+    <p class="lede" data-i18n="heroLede">Two free, honest checks built by the ZER0 community: your quantum &amp; self-custody readiness, and the rug-pull red flags of any token you are looking at. No wallet connection. No sign-up. About two minutes each.</p>
+    <div class="trust-row">
+      <span class="trust">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F7931A" stroke-width="2.4" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        <span data-i18n="trustLocal">Runs 100% in your browser — nothing is sent or saved</span>
+      </span>
+      <span class="trust warn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F7931A" stroke-width="2.4" aria-hidden="true"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18.5v.5"/></svg>
+        <span data-i18n="trustSeed">We will never ask for your seed phrase.</span>
+      </span>
+      <span class="trust">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F7931A" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+        <span data-i18n="trustTime">10 questions · ~2 minutes</span>
+      </span>
+    </div>
+
+    <div class="tool-grid">
+      <button type="button" class="tool-card" id="card-quantum" aria-pressed="true">
+        <div class="kicker" data-i18n="qKicker">Tool 01 · Your wallet habits</div>
+        <h2>Quantum Score</h2>
+        <p data-i18n="qCard">How ready are your custody habits for the quantum era — and for the everyday hacks that already happen today? Based only on your habits, never on your address.</p>
+        <div class="meta"><span data-i18n="qMeta1">Score = readiness (higher is better)</span><span>·</span><span data-i18n="metaNoWallet">No wallet needed</span></div>
+        <span class="go"><span data-i18n="startCheck">Start the check</span> →</span>
+      </button>
+      <button type="button" class="tool-card" id="card-rug" aria-pressed="false">
+        <div class="kicker" data-i18n="rKicker">Tool 02 · Any token or project</div>
+        <h2>Anti-Rug Score</h2>
+        <p data-i18n="rCard">Thinking about a token someone shilled you? Walk through the classic rug-pull signals — locked liquidity, mint powers, holder concentration, fake promises — before you risk a cent.</p>
+        <div class="meta"><span data-i18n="rMeta1">Score = safety signs (higher is healthier)</span><span>·</span><span data-i18n="metaNoWallet2">No wallet needed</span></div>
+        <span class="go"><span data-i18n="startCheck2">Start the check</span> →</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="panel" id="tool-panel" aria-live="polite"></section>
+
+  <section class="cta" id="cta">
+    <h2 data-i18n="ctaTitle">Want the full playbook, not just the score?</h2>
+    <p data-i18n="ctaText">Join the waitlist for “Quantum-Ready &amp; Rug-Proof”, our 4-week founding cohort, and “Be Your Own Bank”, the self-custody workbook. Tools and education delivered today — that is how we fund the chain in public. No token, no boost, no returns promised.</p>
+    <div class="btn-row">
+      <a class="btn btn-primary" id="cta-cohort" href="#" data-i18n="ctaCohort">Cohort waitlist</a>
+      <a class="btn btn-ghost" id="cta-workbook" href="#" data-i18n="ctaWorkbook">Workbook waitlist</a>
+    </div>
+    <nav class="socials" aria-label="ZER0 social channels">
+      <a href="https://instagram.com/zer0blockchain" target="_blank" rel="noopener">Instagram · @zer0blockchain</a>
+      <a href="https://www.threads.net/@zer0blockchain" target="_blank" rel="noopener">Threads · @zer0blockchain</a>
+      <a href="https://x.com/zer0blockchain1" target="_blank" rel="noopener">X · @zer0blockchain1</a>
+      <a href="https://www.reddit.com/user/zer0blockchain1" target="_blank" rel="noopener">Reddit · @zer0blockchain1</a>
+    </nav>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="brand">ZER0, with a zero. <span data-i18n="disambig">Independent project. Not affiliated with LayerZero/ZRO.</span></p>
+    <p data-i18n="disclaimer1">Educational tool only — not financial advice, not a recommendation to buy or sell anything, and not a guarantee of safety. A high score never makes a wallet or a token “safe”; a low score is a to-do list, not a verdict.</p>
+    <p data-i18n="disclaimer2">ZER0 is in pre-launch: public testnet planned for Jan 20, 2027 and mainnet with real mining for Feb 28, 2027, both subject to audit. Until then, everything about the chain is in development — these free tools are real today, the mining is not live yet.</p>
+    <p data-i18n="disclaimer3">Privacy: your answers never leave this page. There is no server, no account and no tracking in this tool — close the tab and it is gone. Anyone asking for your seed phrase, private key or password is scamming you, including anyone claiming to be ZER0.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   ZER0 Tools — Quantum Score + Anti-Rug Score (zero-cost MVP)
+   100% client-side. No backend, no tracking, no storage.
+
+   >>> JONNY: troque os links abaixo pelos links reais
+   >>> (Kiwify / Lemon Squeezy / formulário da lista de espera).
+   >>> Enquanto estiverem "#", o botão mostra "em breve".
+   ============================================================ */
+var CONFIG = {
+  cohortWaitlistUrl:   "#",  // TODO Jonny: link da lista de espera da coorte
+  workbookWaitlistUrl: "#"   // TODO Jonny: link da lista de espera do workbook
+};
+var UI = {
+en:{
+  descriptor:"ZER0 — the blockchain you mine from your phone", free:"Free",
+  heroTitle:'How exposed is your crypto, <span class="hl">really?</span>',
+  heroLede:"Two free, honest checks built by the ZER0 community: your quantum & self-custody readiness, and the rug-pull red flags of any token you are looking at. No wallet connection. No sign-up. About two minutes each.",
+  trustLocal:"Runs 100% in your browser — nothing is sent or saved",
+  trustSeed:"We will never ask for your seed phrase.",
+  trustTime:"10 questions · ~2 minutes",
+  qKicker:"Tool 01 · Your wallet habits",
+  qCard:"How ready are your custody habits for the quantum era — and for the everyday hacks that already happen today? Based only on your habits, never on your address.",
+  qMeta1:"Score = readiness (higher is better)", metaNoWallet:"No wallet needed", metaNoWallet2:"No wallet needed",
+  rKicker:"Tool 02 · Any token or project",
+  rCard:"Thinking about a token someone shilled you? Walk through the classic rug-pull signals — locked liquidity, mint powers, holder concentration, fake promises — before you risk a cent.",
+  rMeta1:"Score = safety signs (higher is healthier)",
+  startCheck:"Start the check", startCheck2:"Start the check",
+  ctaTitle:"Want the full playbook, not just the score?",
+  ctaText:"Join the waitlist for “Quantum-Ready & Rug-Proof”, our 4-week founding cohort, and “Be Your Own Bank”, the self-custody workbook. Tools and education delivered today — that is how we fund the chain in public. No token, no boost, no returns promised.",
+  ctaCohort:"Cohort waitlist", ctaWorkbook:"Workbook waitlist",
+  disambig:"Independent project. Not affiliated with LayerZero/ZRO.",
+  disclaimer1:"Educational tool only — not financial advice, not a recommendation to buy or sell anything, and not a guarantee of safety. A high score never makes a wallet or a token “safe”; a low score is a to-do list, not a verdict.",
+  disclaimer2:"ZER0 is in pre-launch: public testnet planned for Jan 20, 2027 and mainnet with real mining for Feb 28, 2027, both subject to audit. Until then, everything about the chain is in development — these free tools are real today, the mining is not live yet.",
+  disclaimer3:"Privacy: your answers never leave this page. There is no server, no account and no tracking in this tool — close the tab and it is gone. Anyone asking for your seed phrase, private key or password is scamming you, including anyone claiming to be ZER0.",
+  questionOf:function(a,b){return "Question "+a+" of "+b;},
+  back:"← Back", next:"Next →", seeResult:"See my score →",
+  pickOne:"Pick the answer closest to your reality. There are no wrong answers — only honest ones.",
+  copyReport:"Copy report", downloadPng:"Download result card (PNG)", redo:"Retake the check", otherTool:"Try the other tool",
+  copied:"Report copied — paste it anywhere.", copyFail:"Copy failed — your browser blocked it.",
+  pngDone:"Result card downloaded.", waitlistSoon:"Waitlist link coming soon — follow @zer0blockchain to be first in.",
+  yourScore:"Your score",
+  qIntroTitle:"Quantum Score",
+  qIntroSub:"A readiness check for the quantum era — and for the hacks that already happen every week. We ask about habits only: never your address, never your seed, never a password. If any site asks for those, close it.",
+  qIntroBullets:["Where your crypto lives and how exposed your keys are","How your seed backup would survive fire, theft or a dead phone","Approvals, inheritance and the habits that quietly protect you"],
+  qStart:"Start Quantum Score",
+  rIntroTitle:"Anti-Rug Score",
+  rIntroSub:"A red-flag walkthrough for any token or project you are evaluating. Answer with what you can verify — “I don't know” is a valid, useful answer, and it costs points on purpose: in crypto, unknown usually means unprotected.",
+  rIntroBullets:["Liquidity, mint powers and who can pull the rug","Holder concentration, audits and team transparency","Promises, pressure and hidden exit traps"],
+  rStart:"Start Anti-Rug Score",
+  projectNameLabel:"Project / token name (optional)",
+  projectNameHint:"Stays on this page only — used in your report and result card.",
+  projectNamePh:"e.g. MoonRocket Inu",
+  qSemantics:"Semantics: 100 = strongest readiness habits we can measure here. 0 = fully exposed. Higher is better.",
+  rSemantics:"Semantics: 100 = healthiest safety signs we can measure here. 0 = every classic rug signal firing. Higher is healthier — never a guarantee.",
+  topRisks:"Your 3 biggest risks", topRisksSub:"Ranked by how many points each habit is costing you.",
+  alertsTitle:"Red flags triggered", noAlerts:"No classic red flags triggered by your answers. That is a good sign — not a guarantee. Keep verifying, especially liquidity and sellability, before any decision.",
+  actionPlan:"Your action plan, in order", shieldTitle:"How the ZER0 AntiDump Shield attacks this",
+  quantumExplainTitle:"The quantum risk, without the panic",
+  verdictTitle:"Educational verdict",
+  reportFooter:"Educational only — not financial advice. ZER0, with a zero. Independent project. Not affiliated with LayerZero/ZRO.",
+  checkedWith:"Checked with ZER0 Tools (free, in-browser)",
+  riskTag:"Risk", alertTag:"Red flag", watchTag:"Watch", okTag:"Healthier sign"
+},
+pt:{
+  descriptor:"ZER0 — a blockchain que você minera pelo celular", free:"Grátis",
+  heroTitle:'Quão exposta está sua cripto, <span class="hl">de verdade?</span>',
+  heroLede:"Duas checagens gratuitas e honestas da comunidade ZER0: sua prontidão quântica e de autocustódia, e os sinais de rug pull de qualquer token que você esteja avaliando. Sem conectar carteira. Sem cadastro. Cerca de dois minutos cada.",
+  trustLocal:"Roda 100% no seu navegador — nada é enviado ou salvo",
+  trustSeed:"Nunca vamos pedir sua seed phrase.",
+  trustTime:"10 perguntas · ~2 min",
+  qKicker:"Ferramenta 01 · Seus hábitos de carteira",
+  qCard:"Quão prontos estão seus hábitos de custódia para a era quântica — e para os hacks que já acontecem hoje? Só pelos seus hábitos, nunca pelo seu endereço.",
+  qMeta1:"Nota = prontidão (maior é melhor)", metaNoWallet:"Sem conectar carteira", metaNoWallet2:"Sem conectar carteira",
+  rKicker:"Ferramenta 02 · Qualquer token ou projeto",
+  rCard:"Pensando num token que te indicaram? Passe pelos sinais clássicos de rug pull — liquidez travada, poder de mint, concentração de holders, promessas falsas — antes de arriscar um centavo.",
+  rMeta1:"Nota = sinais de segurança (maior é mais saudável)",
+  startCheck:"Começar a checagem", startCheck2:"Começar a checagem",
+  ctaTitle:"Quer o playbook completo, não só a nota?",
+  ctaText:"Entre na lista de espera de “Quantum-Ready & Rug-Proof”, nossa coorte fundadora de 4 semanas, e de “Be Your Own Bank”, o workbook de autocustódia. Ferramentas e educação entregues hoje — é assim que financiamos a chain em público. Sem token, sem boost, sem promessa de retorno.",
+  ctaCohort:"Lista de espera da coorte", ctaWorkbook:"Lista de espera do workbook",
+  disambig:"Projeto independente. Sem afiliação com LayerZero/ZRO.",
+  disclaimer1:"Ferramenta educacional — não é recomendação de investimento, não é indicação de compra ou venda e não é garantia de segurança. Nota alta nunca torna uma carteira ou token “seguro”; nota baixa é uma lista de tarefas, não um veredito.",
+  disclaimer2:"A ZER0 está em pré-lançamento: testnet pública prevista para 20/01/2027 e mainnet com mineração real para 28/02/2027, ambas condicionadas a auditoria. Até lá, tudo sobre a chain está em desenvolvimento — estas ferramentas gratuitas são reais hoje, a mineração ainda não está no ar.",
+  disclaimer3:"Privacidade: suas respostas nunca saem desta página. Não há servidor, conta nem rastreamento nesta ferramenta — feche a aba e acabou. Quem pedir sua seed phrase, chave privada ou senha está te aplicando um golpe, inclusive quem disser ser da ZER0.",
+  questionOf:function(a,b){return "Pergunta "+a+" de "+b;},
+  back:"← Voltar", next:"Próxima →", seeResult:"Ver minha nota →",
+  pickOne:"Escolha a resposta mais próxima da sua realidade. Não há resposta errada — só resposta honesta.",
+  copyReport:"Copiar relatório", downloadPng:"Baixar cartão do resultado (PNG)", redo:"Refazer a checagem", otherTool:"Testar a outra ferramenta",
+  copied:"Relatório copiado — cole onde quiser.", copyFail:"Não foi possível copiar — o navegador bloqueou.",
+  pngDone:"Cartão do resultado baixado.", waitlistSoon:"Link da lista de espera em breve — siga @zer0blockchain para entrar primeiro.",
+  yourScore:"Sua nota",
+  qIntroTitle:"Quantum Score",
+  qIntroSub:"Uma checagem de prontidão para a era quântica — e para os hacks que já acontecem toda semana. Perguntamos só sobre hábitos: nunca seu endereço, nunca sua seed, nunca senha. Se algum site pedir isso, feche.",
+  qIntroBullets:["Onde sua cripto mora e quão expostas estão suas chaves","Se o backup da sua seed sobreviveria a fogo, roubo ou celular morto","Aprovações, herança e os hábitos que te protegem em silêncio"],
+  qStart:"Começar o Quantum Score",
+  rIntroTitle:"Anti-Rug Score",
+  rIntroSub:"Um passo a passo de sinais de alerta para qualquer token ou projeto que você esteja avaliando. Responda com o que você consegue verificar — “não sei” é uma resposta válida e útil, e custa pontos de propósito: em cripto, desconhecido geralmente significa desprotegido.",
+  rIntroBullets:["Liquidez, poder de mint e quem pode puxar o tapete","Concentração de holders, auditorias e transparência do time","Promessas, pressão e armadilhas escondidas na saída"],
+  rStart:"Começar o Anti-Rug Score",
+  projectNameLabel:"Nome do projeto / token (opcional)",
+  projectNameHint:"Fica só nesta página — usado no seu relatório e no cartão do resultado.",
+  projectNamePh:"ex.: MoonRocket Inu",
+  qSemantics:"Semântica: 100 = hábitos de prontidão mais fortes que medimos aqui. 0 = totalmente exposto. Maior é melhor.",
+  rSemantics:"Semântica: 100 = sinais de segurança mais saudáveis que medimos aqui. 0 = todos os sinais clássicos de rug disparando. Maior é mais saudável — nunca uma garantia.",
+  topRisks:"Seus 3 maiores riscos", topRisksSub:"Ordenados por quantos pontos cada hábito está te custando.",
+  alertsTitle:"Sinais de alerta acionados", noAlerts:"Nenhum sinal clássico de alerta foi acionado pelas suas respostas. É um bom sinal — não uma garantia. Continue verificando, principalmente liquidez e possibilidade de venda, antes de qualquer decisão.",
+  actionPlan:"Seu plano de ação, em ordem", shieldTitle:"Como o AntiDump Shield da ZER0 ataca isso",
+  quantumExplainTitle:"O risco quântico, sem pânico",
+  verdictTitle:"Veredito educacional",
+  reportFooter:"Apenas educacional — não é recomendação de investimento. ZER0, com zero. Projeto independente. Sem afiliação com LayerZero/ZRO.",
+  checkedWith:"Checado com ZER0 Tools (grátis, no navegador)",
+  riskTag:"Risco", alertTag:"Alerta", watchTag:"Atenção", okTag:"Sinal saudável"
+}};
+/* Option tuple: [points, labelEN, labelPT, riskEN, riskPT, actionEN, actionPT]
+   risk/action only where the answer leaves a real gap. */
+var QUANTUM = [
+{weight:20,
+ q:{en:"Where does most of your crypto live today?",pt:"Onde mora a maior parte da sua cripto hoje?"},
+ help:{en:"Not your keys, not your coins is not a slogan — it is the whole custody question in one line.",pt:"“Not your keys, not your coins” não é slogan — é toda a questão da custódia em uma frase."},
+ options:[
+  [2,"On an exchange","Numa exchange","Exchange custody: the platform holds your keys. Hacks, freezes, bankruptcies and quantum-era key exposure are all someone else's decision, not yours.","Custódia em exchange: a plataforma guarda suas chaves. Hacks, congelamentos, falências e a exposição das chaves na era quântica são decisão de outro, não sua.","Move long-term holdings to a wallet you control. Start small, test with a tiny amount first.","Mova o que é de longo prazo para uma carteira que você controla. Comece pequeno e teste com um valor mínimo primeiro."],
+  [8,"Hot wallet on my phone/computer (MetaMask, Phantom…)","Carteira hot no celular/computador (MetaMask, Phantom…)","Hot wallet keys live on an internet-connected device — the easiest target for malware and phishing today, long before quantum computers matter.","As chaves da carteira hot vivem num aparelho conectado — o alvo mais fácil de malware e phishing hoje, muito antes de computadores quânticos importarem.","Keep only spending money hot. Move savings to a hardware wallet or multisig.","Deixe só o dinheiro de gasto na hot. Mova a reserva para hardware wallet ou multisig."],
+  [17,"Hardware wallet (Ledger, Trezor, Coldcard…)","Hardware wallet (Ledger, Trezor, Coldcard…)"],
+  [20,"Multisig (2-of-3 or similar)","Multisig (2-de-3 ou similar)"],
+  [14,"Paper / metal backup only (cold storage)","Só papel / metal (cold storage)","Cold storage is strong against hackers, but a single physical copy is one fire, flood or theft away from zero.","Cold storage é forte contra hackers, mas uma única cópia física está a um incêndio, enchente ou roubo do zero.","Duplicate the backup in metal, in a second location, and test recovery before trusting it.","Duplique o backup em metal, num segundo local, e teste a recuperação antes de confiar nele."]
+ ]},
+{weight:10,
+ q:{en:"Do you reuse the same receiving address?",pt:"Você reutiliza o mesmo endereço para receber?"},
+ help:{en:"Address reuse links your whole history together and, on many chains, exposes your public key — exactly what a future quantum attacker would want.",pt:"Reutilizar endereço conecta todo o seu histórico e, em muitas chains, expõe sua chave pública — exatamente o que um futuro atacante quântico ia querer."},
+ options:[
+  [0,"Yes, one address for everything","Sim, um endereço para tudo","One address for everything: full history linkable today, public key exposed for tomorrow.","Um endereço para tudo: histórico completo rastreável hoje, chave pública exposta para amanhã.","Use a fresh address for each receipt — most wallets do this automatically if you let them.","Use um endereço novo a cada recebimento — a maioria das carteiras faz isso sozinha, se você deixar."],
+  [5,"Sometimes","Às vezes","Occasional reuse still links payments and can expose the public key of that address.","Reutilizar às vezes ainda conecta pagamentos e pode expor a chave pública daquele endereço.","Make fresh addresses your default; treat old reused addresses as public.","Torne endereços novos o padrão; trate endereços reutilizados como públicos."],
+  [10,"No — fresh address each time","Não — endereço novo sempre"],
+  [3,"I don't know","Não sei","Not knowing means your wallet defaults decide for you — and defaults are rarely privacy-first.","Não saber significa que o padrão da carteira decide por você — e padrão raramente prioriza privacidade.","Check your wallet settings for address rotation / fresh-address receiving and turn it on.","Verifique nas configurações da carteira a rotação de endereços e ative."]
+ ]},
+{weight:10,
+ q:{en:"Have you ever sent (spent) from your main savings address?",pt:"Você já enviou (gastou) do seu endereço principal de reserva?"},
+ help:{en:"On Bitcoin-like chains, an address that has only received keeps its public key hidden behind a hash. Spending reveals it. That reveal is what quantum risk feeds on.",pt:"Em chains tipo Bitcoin, um endereço que só recebeu mantém a chave pública escondida atrás de um hash. Gastar revela a chave. É dessa revelação que o risco quântico se alimenta."},
+ options:[
+  [2,"Yes, many times — it is my everyday address","Sim, muitas vezes — é meu endereço do dia a dia","Your main address has spent many times: its public key is public. In a quantum scenario, that is the first kind of address at risk.","Seu endereço principal já gastou muitas vezes: a chave pública é pública. Num cenário quântico, esse é o primeiro tipo de endereço em risco.","Create a fresh savings wallet/address that only receives, and spend from a separate everyday wallet.","Crie uma carteira/endereço de reserva novo, que só recebe, e gaste de uma carteira separada do dia a dia."],
+  [5,"Yes, a few times","Sim, algumas vezes","That address's public key is already revealed. Not an emergency — but it should not be your forever vault.","A chave pública desse endereço já foi revelada. Não é emergência — mas ele não deveria ser seu cofre para sempre.","Plan a move to a fresh receive-only address for long-term savings.","Planeje mover a reserva de longo prazo para um endereço novo, só de recebimento."],
+  [10,"No — it only receives, never sends","Não — só recebe, nunca envia"],
+  [4,"I don't know","Não sei","If you cannot tell whether your savings address has spent, you cannot know how exposed its key is.","Se você não sabe se seu endereço de reserva já gastou, não sabe quão exposta está a chave dele.","Check the address history in a block explorer (viewing is safe — never type your seed anywhere).","Confira o histórico do endereço num explorador de blocos (consultar é seguro — nunca digite sua seed em lugar nenhum)."]
+ ]},
+{weight:15,
+ q:{en:"How is your seed phrase backed up?",pt:"Como está o backup da sua seed phrase?"},
+ help:{en:"More crypto is lost to bad backups than to quantum computers. This is the highest-value habit on this page.",pt:"Mais cripto se perde por backup ruim do que por computador quântico. Este é o hábito mais valioso desta página."},
+ options:[
+  [0,"I have no backup / I lost it","Não tenho backup / perdi","No seed backup: one dead device and the funds are gone forever. No support desk can fix this.","Sem backup da seed: um aparelho morto e os fundos somem para sempre. Nenhum suporte resolve isso.","If the wallet still works, move funds to a new wallet today and back up the new seed properly, offline.","Se a carteira ainda funciona, mova os fundos para uma carteira nova hoje e faça o backup da nova seed direito, offline."],
+  [2,"Photo, screenshot, cloud or notes app","Foto, print, nuvem ou app de notas","A digital seed copy is a gift to malware and cloud breaches. It is the #1 way self-custody fails.","Cópia digital da seed é um presente para malware e vazamentos de nuvem. É o jeito nº 1 de a autocustódia falhar.","Create a fresh wallet, move the funds, and write the new seed on paper/metal only. Delete the digital copies.","Crie uma carteira nova, mova os fundos e anote a nova seed só em papel/metal. Apague as cópias digitais."],
+  [8,"Written on paper, one copy","Anotada em papel, uma cópia","One paper copy survives hackers, not fire, water or a house move.","Uma cópia em papel sobrevive a hackers, não a fogo, água ou mudança de casa.","Stamp/etch it in metal and store a second copy somewhere physically separate.","Grave em metal e guarde uma segunda cópia em outro local físico."],
+  [12,"On metal (steel plate or similar)","Em metal (placa de aço ou similar)","Metal backup is strong — the remaining gaps are usually a second location and a tested recovery.","Backup em metal é forte — as lacunas restantes costumam ser um segundo local e uma recuperação testada.","Add a second location and test recovery with a small wallet first.","Adicione um segundo local e teste a recuperação antes, com uma carteira pequena."],
+  [15,"Metal, more than one location, recovery tested","Metal, mais de um local, recuperação testada"]
+ ]},
+{weight:8,
+ q:{en:"Do you use a passphrase (the optional “25th word”)?",pt:"Você usa passphrase (a “25ª palavra” opcional)?"},
+ help:{en:"A passphrase creates a separate hidden wallet. Powerful — and dangerous if forgotten. Honest answers only.",pt:"A passphrase cria uma carteira oculta separada. Poderosa — e perigosa se esquecida. Só respostas honestas."},
+ options:[
+  [2,"No passphrase","Sem passphrase","Without a passphrase, anyone who finds your seed has everything.","Sem passphrase, quem encontrar sua seed tem tudo.","Consider a passphrase only if you can store it separately from the seed — and test it. A forgotten passphrase is a locked vault.","Considere passphrase só se conseguir guardá-la separada da seed — e teste. Passphrase esquecida é cofre trancado."],
+  [4,"Yes, but stored together with the seed","Sim, mas guardada junto com a seed","Passphrase stored with the seed adds almost no protection — one find gets both.","Passphrase junto da seed quase não protege — um achado leva os dois.","Store the passphrase in a different place (or memorize a strong one) and keep a decoy amount in the no-passphrase wallet.","Guarde a passphrase em outro lugar (ou memorize uma forte) e deixe um valor isca na carteira sem passphrase."],
+  [8,"Yes, stored separately / memorized, and tested","Sim, separada / memorizada, e testada"],
+  [1,"I don't know what that is","Não sei o que é isso","Not knowing about passphrases is fine — enabling one without understanding it is how people lock themselves out.","Não saber o que é passphrase é ok — ativar sem entender é como as pessoas se trancam para fora.","Learn what a passphrase does before touching it. Never enable one “to try” on your main wallet.","Entenda o que a passphrase faz antes de mexer. Nunca ative “para testar” na carteira principal."]
+ ]},
+{weight:8,
+ q:{en:"If something happened to you, could your family access your crypto?",pt:"Se algo acontecesse com você, sua família conseguiria acessar sua cripto?"},
+ help:{en:"Self-custody without an inheritance plan is a vault with no door. This is a readiness question, not a morbid one.",pt:"Autocustódia sem plano de herança é um cofre sem porta. É uma pergunta de prontidão, não de morbidez."},
+ options:[
+  [1,"No — nobody knows anything","Não — ninguém sabe de nada","Nobody can access your funds if you cannot. Billions in crypto are already lost exactly like this.","Ninguém acessa seus fundos se você não puder. Bilhões em cripto já se perderam exatamente assim.","Write sealed instructions (where things are, who to call — never the seed itself in plain text) and tell one trusted person they exist.","Escreva instruções lacradas (onde estão as coisas, quem chamar — nunca a seed em texto puro) e avise uma pessoa de confiança que elas existem."],
+  [4,"Someone knows roughly, nothing written","Alguém sabe mais ou menos, nada escrito","“Roughly knows” fails under stress, grief and a locked phone.","“Sabe mais ou menos” falha sob estresse, luto e um celular bloqueado.","Turn the rough knowledge into written, sealed, step-by-step instructions and rehearse the handoff.","Transforme o “mais ou menos” em instruções escritas, lacradas, passo a passo, e ensaie a entrega."],
+  [8,"Yes — documented plan, trusted person briefed","Sim — plano documentado, pessoa de confiança orientada"]
+ ]},
+{weight:10,
+ q:{en:"Have you given smart contracts unlimited token approvals?",pt:"Você já deu aprovações ilimitadas de tokens a contratos inteligentes?"},
+ help:{en:"An unlimited approval lets a contract move your tokens later — including after it gets hacked. It is a standing open door.",pt:"Uma aprovação ilimitada deixa um contrato mover seus tokens depois — inclusive depois de ele ser hackeado. É uma porta aberta permanente."},
+ options:[
+  [1,"Yes, often — it is just easier","Sim, sempre — é mais fácil","Standing unlimited approvals are one of the most exploited holes in crypto today.","Aprovações ilimitadas permanentes são um dos buracos mais explorados em cripto hoje.","Revoke old approvals now (revoke.cash or your wallet's approval manager) and approve exact amounts from now on.","Revogue aprovações antigas agora (revoke.cash ou o gerenciador da carteira) e aprove valores exatos daqui em diante."],
+  [5,"Sometimes, and I revoke occasionally","Às vezes, e revogo de vez em quando","Occasional revoking helps, but between cleanups the door stays open.","Revogar de vez em quando ajuda, mas entre as limpezas a porta fica aberta.","Make revoking part of every session: approve, transact, revoke.","Torne revogar parte de toda sessão: aprove, transacione, revogue."],
+  [10,"No — exact amounts only, revoke after use","Não — só valores exatos, revogo depois"],
+  [9,"I never use smart contracts / DeFi","Nunca uso contratos / DeFi"]
+ ]},
+{weight:7,
+ q:{en:"What device do you sign transactions on?",pt:"Em que aparelho você assina transações?"},
+ help:{en:"Your everyday phone runs every app, link and attachment you have ever opened. Signing there mixes risk with money.",pt:"Seu celular do dia a dia roda todo app, link e anexo que você já abriu. Assinar nele mistura risco com dinheiro."},
+ options:[
+  [2,"My everyday phone/computer, everything on it","Meu celular/computador do dia a dia, tudo nele","Signing on your everything-device means one bad download can reach your keys.","Assinar no aparelho de tudo significa que um download ruim alcança suas chaves.","At minimum, use a separate browser profile/user for crypto. Better: a hardware wallet so keys never touch the device.","No mínimo, use um perfil de navegador/usuário separado para cripto. Melhor: hardware wallet, para a chave nunca tocar o aparelho."],
+  [5,"Separate profile / browser just for crypto","Perfil / navegador separado só para cripto","A separate profile cuts casual risk; the underlying device is still shared.","Perfil separado reduz o risco casual; o aparelho por baixo ainda é compartilhado.","Next step: hardware signing for anything you cannot afford to lose.","Próximo passo: assinatura em hardware para tudo que você não pode perder."],
+  [7,"Dedicated device or offline/hardware signing","Aparelho dedicado ou assinatura offline/hardware"]
+ ]},
+{weight:0,context:true,
+ q:{en:"Roughly how much value is at stake for you?",pt:"Mais ou menos quanto valor está em jogo para você?"},
+ help:{en:"Context only — this does not change your score. It changes how urgent your action plan is.",pt:"Só contexto — não muda sua nota. Muda o quão urgente é seu plano de ação."},
+ options:[
+  [0,"Learning money — losing it would sting, not hurt","Dinheiro de aprendizado — perder incomodaria, não machucaria"],
+  [0,"Meaningful savings","Uma reserva relevante"],
+  [0,"Life-changing / business treasury money","Dinheiro que muda a vida / tesouraria de empresa"],
+  [0,"Prefer not to say","Prefiro não dizer"]
+ ]},
+{weight:12,
+ q:{en:"When did you last review your setup and test recovery?",pt:"Quando você revisou seu esquema e testou a recuperação pela última vez?"},
+ help:{en:"Custody is not set-and-forget. Wallets, backups and family situations all drift.",pt:"Custódia não é “configurou, esqueceu”. Carteiras, backups e situações familiares mudam."},
+ options:[
+  [2,"Never","Nunca","An untested backup is a hope, not a backup. Most “I lost my crypto” stories start here.","Backup não testado é esperança, não backup. A maioria das histórias de “perdi minha cripto” começa aqui.","This week: test recovery on a spare device/wallet with the seed, and confirm balances match. Then schedule it yearly.","Esta semana: teste a recuperação num aparelho/carteira reserva com a seed e confirme os saldos. Depois, agende todo ano."],
+  [4,"Only when scary news appears","Só quando aparece notícia assustadora","Panic-driven reviews happen exactly when mistakes are most likely.","Revisões por pânico acontecem justamente quando erros são mais prováveis.","Put a calm, recurring date in the calendar — boring is good in custody.","Coloque uma data calma e recorrente no calendário — tédio é bom em custódia."],
+  [7,"About once a year","Cerca de uma vez por ano"],
+  [12,"Regularly — recovery tested, plan updated","Regularmente — recuperação testada, plano atualizado"]
+ ]}
+];
+var RUG = [
+{weight:18,
+ q:{en:"Is the liquidity locked, and for how long?",pt:"A liquidez está travada, e por quanto tempo?"},
+ help:{en:"Liquidity is the pool that lets you sell. If the creator can pull it, your tokens become unsellable in one transaction — the original rug.",pt:"Liquidez é o pool que permite você vender. Se o criador pode retirá-la, seus tokens ficam invendáveis numa transação — o rug original."},
+ shield:{en:"On ZER0, liquidity is locked forever by architecture — the creator cannot remove it, ever.",pt:"Na ZER0, a liquidez é travada para sempre por arquitetura — o criador não pode removê-la, nunca."},
+ options:[
+  [0,"Not locked / creator can remove it anytime","Não travada / criador pode remover quando quiser","Unlocked liquidity: the creator can drain the pool and leave holders with unsellable tokens. This is the single biggest rug signal.","Liquidez destravada: o criador pode drenar o pool e deixar os holders com tokens invendáveis. É o maior sinal de rug que existe."],
+  [5,"Locked for under 30 days","Travada por menos de 30 dias","A sub-30-day lock is a countdown, not protection. Rugs love to wait for the unlock.","Trava de menos de 30 dias é contagem regressiva, não proteção. Rugs adoram esperar o destravamento."],
+  [10,"Locked 1–6 months","Travada de 1 a 6 meses","A few months of lock helps, but mark the unlock date — risk returns that day.","Alguns meses de trava ajudam, mas marque a data do destravamento — o risco volta nesse dia."],
+  [14,"Locked 6–12 months","Travada de 6 a 12 meses"],
+  [18,"Locked over a year / burned / forever","Travada por mais de um ano / queimada / para sempre"],
+  [4,"I don't know / can't verify","Não sei / não consigo verificar","Unverifiable liquidity lock = assume it is not locked. “Trust me” is not a lock.","Trava de liquidez não verificável = assuma que não está travada. “Confia” não é trava."]
+ ]},
+{weight:16,
+ q:{en:"Can the creator mint more tokens or change the rules?",pt:"O criador pode mintar mais tokens ou mudar as regras?"},
+ help:{en:"Mint power lets insiders print and dump. Owner functions that pause trading or blacklist wallets are the same family of risk.",pt:"Poder de mint deixa insiders imprimir e despejar. Funções de dono que pausam negociação ou bloqueiam carteiras são da mesma família de risco."},
+ shield:{en:"Tokens on the ZER0 Factory inherit the Shield and locked liquidity — no silent rule changes after launch.",pt:"Tokens da Factory da ZER0 herdam o Shield e a liquidez travada — sem mudança silenciosa de regra depois do lançamento."},
+ options:[
+  [0,"Yes — unlimited mint / owner controls everything","Sim — mint ilimitado / dono controla tudo","Unlimited mint + owner control means your share can be diluted to zero at any moment.","Mint ilimitado + controle do dono significa que sua fatia pode ser diluída a zero a qualquer momento."],
+  [6,"Some powers remain (limited mint, pausable…)","Alguns poderes restam (mint limitado, pausável…)","Remaining admin powers are a loaded tool: fine until the day they are not.","Poderes administrativos restantes são uma ferramenta carregada: ok até o dia em que não são."],
+  [16,"No — renounced / no mint, rules fixed","Não — renunciado / sem mint, regras fixas"],
+  [5,"I don't know","Não sei","If you cannot tell who can mint, you are trusting strangers with a money printer.","Se você não sabe quem pode mintar, está confiando numa impressora de dinheiro na mão de estranhos."]
+ ]},
+{weight:12,
+ q:{en:"Is the contract verified and audited?",pt:"O contrato é verificado e auditado?"},
+ help:{en:"Verified = public source code. Audited = independent review with a public report. A logo on a website is neither.",pt:"Verificado = código-fonte público. Auditado = revisão independente com relatório público. Logo no site não é nenhum dos dois."},
+ shield:{en:"ZER0's stance: transparency before selling — the fee receipt is shown before every swap, nothing hidden in code you cannot read.",pt:"Postura da ZER0: transparência antes de vender — o recibo da taxa aparece antes de cada swap, nada escondido em código ilegível."},
+ options:[
+  [0,"Neither verified nor audited","Nem verificado nem auditado","Unverified, unaudited contract: honeypot functions and hidden taxes can sit in code nobody can read.","Contrato não verificado e não auditado: funções honeypot e taxas escondidas podem estar em código que ninguém lê."],
+  [3,"They claim an audit, but no public report","Dizem que tem auditoria, mas sem relatório público","An audit claim without a report is marketing, not evidence.","Alegação de auditoria sem relatório é marketing, não evidência."],
+  [6,"Verified source code, no audit","Código verificado, sem auditoria","Verified code can be inspected — but nobody independent has checked it yet.","Código verificado pode ser inspecionado — mas ninguém independente checou ainda."],
+  [12,"Verified + audit report I can actually open","Verificado + relatório de auditoria que consigo abrir"]
+ ]},
+{weight:12,
+ q:{en:"How concentrated are the biggest holders?",pt:"Quão concentrados estão os maiores holders?"},
+ help:{en:"If a handful of wallets hold most of the supply, one dump — coordinated or not — can crush the price and the exit.",pt:"Se um punhado de carteiras detém a maior parte do supply, um despejo — coordenado ou não — esmaga o preço e a saída."},
+ shield:{en:"The AntiDump Shield taxes sharp dumps continuously (drop × 10, up to 100% to burn + liquidity), so a whale exit funds the pool instead of draining it.",pt:"O AntiDump Shield taxa despejos bruscos de forma contínua (queda × 10, até 100% para queima + liquidez), então a saída de uma baleia financia o pool em vez de drená-lo."},
+ options:[
+  [0,"Top 10 wallets hold over 50%","Top 10 carteiras têm mais de 50%","Extreme concentration: a few wallets can crash the price whenever they choose.","Concentração extrema: poucas carteiras podem derrubar o preço quando quiserem."],
+  [5,"Top 10 hold 30–50%","Top 10 têm de 30% a 50%","High concentration — insider wallets may be split across addresses, so the real number can be worse.","Concentração alta — carteiras de insiders podem estar divididas em vários endereços, então o número real pode ser pior."],
+  [8,"Top 10 hold 15–30%","Top 10 têm de 15% a 30%"],
+  [12,"Top 10 hold under 15%","Top 10 têm menos de 15%"],
+  [4,"I don't know","Não sei","Holder distribution is public data. Not checking it means flying blind on dump risk.","Distribuição de holders é dado público. Não checar é voar às cegas no risco de despejo."]
+ ]},
+{weight:8,
+ q:{en:"Is the team identifiable, with a track record?",pt:"O time é identificável, com histórico?"},
+ help:{en:"Anonymous teams can be legit — but anonymity plus unlocked liquidity plus mint power is the classic rug recipe.",pt:"Time anônimo pode ser legítimo — mas anonimato + liquidez destravada + poder de mint é a receita clássica de rug."},
+ shield:{en:"ZER0 is built in public with no owner and no CEO — the rules live in the architecture, not in trusting a team.",pt:"A ZER0 é construída em público, sem dono e sem CEO — as regras vivem na arquitetura, não na confiança num time."},
+ options:[
+  [2,"Fully anonymous, no history","Totalmente anônimo, sem histórico","Anonymous team with no track record: if they rug, there is nobody to even name.","Time anônimo sem histórico: se der rug, não há nem quem nomear."],
+  [5,"Pseudonymous, but with public track record","Pseudônimo, mas com histórico público"],
+  [8,"Identified people, verifiable history","Pessoas identificadas, histórico verificável"]
+ ]},
+{weight:10,
+ q:{en:"What returns are being promised?",pt:"Que retornos estão sendo prometidos?"},
+ help:{en:"Guaranteed yield in crypto is not a feature — it is the bait. Real markets cannot promise returns.",pt:"Rendimento garantido em cripto não é recurso — é a isca. Mercados reais não podem prometer retorno."},
+ shield:{en:"ZER0 promises no returns: mining is equal for everyone, and the Shield fee is shown before you sell — transparency instead of yield bait.",pt:"A ZER0 não promete retorno: a mineração é igual para todos e a taxa do Shield aparece antes de você vender — transparência em vez de isca de rendimento."},
+ options:[
+  [0,"Guaranteed APY / “risk-free” profits","APY garantido / lucro “sem risco”","Guaranteed returns are the loudest scam signal in crypto. Someone's “guarantee” is paid by later buyers — until it stops.","Retorno garantido é o sinal de golpe mais alto em cripto. A “garantia” de alguém é paga por compradores posteriores — até parar."],
+  [3,"Very high variable APY (100%+)","APY variável altíssimo (100%+)","Triple-digit APY usually means emissions printing the yield — dilution in disguise.","APY de três dígitos geralmente significa emissão imprimindo o rendimento — diluição disfarçada."],
+  [10,"No return promises","Nenhuma promessa de retorno"]
+ ]},
+{weight:6,
+ q:{en:"Is there pressure to buy fast?",pt:"Há pressão para comprar rápido?"},
+ help:{en:"Countdowns, “last chance” DMs and influencer urgency exist to stop you from checking the things in this questionnaire.",pt:"Contagens regressivas, DMs de “última chance” e urgência de influencer existem para impedir você de checar as coisas deste questionário."},
+ shield:{en:"ZER0 builds the opposite in: a 3-second caution receipt before selling, so decisions happen with eyes open.",pt:"A ZER0 constrói o oposto: um recibo de cautela de 3 segundos antes de vender, para decidir de olhos abertos."},
+ options:[
+  [0,"Yes — countdowns, DMs, “don't miss out”","Sim — contagem regressiva, DMs, “não fique de fora”","Manufactured urgency is how scams outrun due diligence.","Urgência fabricada é como golpes vencem a diligência."],
+  [3,"Some hype, but no hard pressure","Algum hype, mas sem pressão forte"],
+  [6,"No pressure — take your time","Sem pressão — no seu tempo"]
+ ]},
+{weight:8,
+ q:{en:"Can holders actually sell? Any hidden exit tax?",pt:"Os holders conseguem vender de verdade? Taxa de saída escondida?"},
+ help:{en:"A honeypot lets you buy and blocks selling. Test with a tiny amount and check the sell tax before anything bigger.",pt:"Um honeypot deixa você comprar e bloqueia a venda. Teste com um valor mínimo e confira a taxa de venda antes de qualquer valor maior."},
+ shield:{en:"On ZER0 the exit cost is the opposite of hidden: the Shield fee receipt appears before you confirm, with 3 seconds to reconsider.",pt:"Na ZER0 o custo de saída é o oposto de escondido: o recibo da taxa do Shield aparece antes de você confirmar, com 3 segundos para repensar."},
+ options:[
+  [0,"Selling blocked / huge or hidden tax","Venda bloqueada / taxa enorme ou escondida","Blocked or punitively taxed selling is a honeypot until proven otherwise.","Venda bloqueada ou com taxa punitiva é honeypot até prova em contrário."],
+  [2,"Haven't checked / don't know","Não chequei / não sei","Not checking sellability is how people discover the trap after buying.","Não checar se dá para vender é como as pessoas descobrem a armadilha depois de comprar."],
+  [5,"Sellable, moderate disclosed tax","Vendável, taxa moderada e declarada"],
+  [8,"Sellable freely, low/no disclosed tax","Vendável livremente, taxa baixa/nenhuma e declarada"]
+ ]},
+{weight:5,
+ q:{en:"Is there a real product and real community?",pt:"Existe produto real e comunidade real?"},
+ help:{en:"Bot followers and a Telegram full of “when moon” are not a product. Look for users who would miss it if it vanished.",pt:"Seguidores robôs e um Telegram cheio de “when moon” não são produto. Procure usuários que sentiriam falta se sumisse."},
+ shield:{en:"ZER0's answer is shipping tools first — like this one — and funding the chain in public.",pt:"A resposta da ZER0 é entregar ferramentas primeiro — como esta — e financiar a chain em público."},
+ options:[
+  [0,"No product, community looks like bots","Sem produto, comunidade parece robôs","No product + bot community = a token in search of exit liquidity: yours.","Sem produto + comunidade de robôs = um token procurando liquidez de saída: a sua."],
+  [2,"Community exists, product is “coming soon”","Comunidade existe, produto é “em breve”"],
+  [5,"Working product, real users","Produto funcionando, usuários reais"]
+ ]},
+{weight:5,
+ q:{en:"How old is the project?",pt:"Qual a idade do projeto?"},
+ help:{en:"Age is not safety — old projects rug too — but brand-new tokens carry the highest base rate of disappearing.",pt:"Idade não é segurança — projeto velho também dá rug — mas token recém-nascido tem a maior taxa de sumiço."},
+ shield:{en:"ZER0 publishes its roadmap with dates and a no-silent-delay rule: problems are announced, not hidden.",pt:"A ZER0 publica o roadmap com datas e regra de nada de atraso silencioso: problema se anuncia, não se esconde."},
+ options:[
+  [0,"Under a week old","Menos de uma semana","Days-old tokens are where most rugs live. Time is a filter — let it work.","Tokens de poucos dias é onde moram a maioria dos rugs. Tempo é um filtro — deixe ele trabalhar."],
+  [2,"Under 3 months","Menos de 3 meses"],
+  [4,"3–12 months","De 3 a 12 meses"],
+  [5,"Over a year, survived a downturn","Mais de um ano, sobreviveu a uma queda"]
+ ]}
+];
+
+var BANDS = {
+ quantum:[
+  {max:39,cls:"bad",color:"#ff5347",name:{en:"High exposure",pt:"Exposição alta"},
+   text:{en:"Your current habits leave real openings — most of them exploitable today, no quantum computer required. The good news: every item below is fixable this week, for free or nearly.",pt:"Seus hábitos atuais deixam aberturas reais — a maioria explorável hoje, sem precisar de computador quântico. A boa notícia: cada item abaixo se resolve esta semana, de graça ou quase."}},
+  {max:69,cls:"mid",color:"#ffb224",name:{en:"Moderate readiness",pt:"Prontidão moderada"},
+   text:{en:"You have real protections in place and real gaps next to them. Attackers — and quantum risk later — only need the weakest link. Close the top gaps below first.",pt:"Você tem proteções reais e lacunas reais ao lado delas. Atacantes — e o risco quântico depois — só precisam do elo mais fraco. Feche primeiro as lacunas abaixo."}},
+  {max:89,cls:"good",color:"#3ddc84",name:{en:"Strong readiness",pt:"Prontidão forte"},
+   text:{en:"Strong habits across the board. What remains is maintenance: keep backups tested, approvals revoked and your migration plan ready as quantum timelines firm up.",pt:"Hábitos fortes em toda a linha. O que resta é manutenção: backups testados, aprovações revogadas e plano de migração pronto conforme os prazos quânticos se firmam."}},
+  {max:100,cls:"good",color:"#3ddc84",name:{en:"Quantum-ready habits",pt:"Hábitos prontos para o quântico"},
+   text:{en:"This is about as ready as habits alone can make you. No score makes anyone invulnerable — keep the review rhythm and watch for hybrid-signature migration paths as chains ship them.",pt:"Isso é o máximo que hábitos sozinhos conseguem. Nenhuma nota torna alguém invulnerável — mantenha o ritmo de revisão e fique de olho nos caminhos de migração para assinaturas híbridas conforme as chains lançam."}}
+ ],
+ rug:[
+  {max:34,cls:"bad",color:"#ff5347",name:{en:"High rug risk",pt:"Alto risco de rug"},
+   text:{en:"Multiple classic rug signals are firing at once. Educational verdict: treat this as high rug risk. Whatever the story, the structure lets insiders take the money — and structures beat stories.",pt:"Vários sinais clássicos de rug disparando ao mesmo tempo. Veredito educacional: trate como alto risco de rug. Qualquer que seja a história, a estrutura permite insiders levarem o dinheiro — e estrutura vence história."}},
+  {max:64,cls:"mid",color:"#ffb224",name:{en:"Caution",pt:"Cautela"},
+   text:{en:"A mixed picture: some healthier signs, some real openings. Educational verdict: caution. The unknowns and gaps below are exactly what to verify before risking anything you cannot lose.",pt:"Um quadro misto: alguns sinais saudáveis, algumas aberturas reais. Veredito educacional: cautela. Os desconhecidos e lacunas abaixo são exatamente o que verificar antes de arriscar algo que você não pode perder."}},
+  {max:84,cls:"good",color:"#3ddc84",name:{en:"Healthier signs",pt:"Sinais mais saudáveis"},
+   text:{en:"Most structural signals look healthier than the average token. Educational verdict: healthier signs — still not “safe”. Keep an eye on the watch items below, especially around lock expiries.",pt:"A maioria dos sinais estruturais parece mais saudável que o token médio. Veredito educacional: sinais mais saudáveis — ainda não é “seguro”. Fique de olho nos itens abaixo, principalmente perto do fim das travas."}},
+  {max:100,cls:"good",color:"#3ddc84",name:{en:"Stronger safety signs",pt:"Sinais de segurança mais fortes"},
+   text:{en:"The structure checks most boxes this tool can measure. Educational verdict: stronger safety signs. That is never a guarantee — markets, bugs and people can still hurt you. Size any decision like it could go to zero.",pt:"A estrutura marca a maioria das caixas que esta ferramenta mede. Veredito educacional: sinais de segurança mais fortes. Isso nunca é garantia — mercado, bugs e pessoas ainda podem te machucar. Dimensione qualquer decisão como se pudesse ir a zero."}}
+ ]
+};
+
+var QUANTUM_EXPLAIN = {
+ en:["Today, Bitcoin and most chains sign with ECDSA. A large enough quantum computer running Shor's algorithm could derive a private key from an exposed public key. Nobody has published such a machine — timelines are debated in years, not weeks — so this is a preparation problem, not a panic problem.",
+     "Preparation is mostly habits: fresh addresses, receive-only savings, tested backups. ZER0 is being designed with hybrid signatures — ECDSA + ML-DSA-65 (a post-quantum standard) — so a wallet stays protected even if one of the two ever falls. That is design intent in pre-launch, not a live guarantee, and this score never claims otherwise."],
+ pt:["Hoje, o Bitcoin e a maioria das chains assinam com ECDSA. Um computador quântico grande o bastante, rodando o algoritmo de Shor, poderia derivar uma chave privada de uma chave pública exposta. Ninguém publicou uma máquina assim — os prazos são debatidos em anos, não semanas — então é um problema de preparação, não de pânico.",
+     "Preparação é quase tudo hábito: endereços novos, reserva só de recebimento, backups testados. A ZER0 está sendo desenhada com assinaturas híbridas — ECDSA + ML-DSA-65 (um padrão pós-quântico) — para a carteira continuar protegida mesmo se um dos dois cair um dia. Isso é intenção de design em pré-lançamento, não garantia no ar, e esta nota nunca afirma o contrário."]
+};
+var EXTRA = {
+ en:{urgent:"You said life-changing / treasury money is at stake and your score has real gaps. Treat the action plan below as this-week work, not someday work — and consider a multisig so no single mistake or device can move everything.",
+     shieldFormula:"The rule, in one line: if price drops ≥1% in 24h, the sell fee = drop × 10 (1.5% drop → 15% fee, 10% drop → 100%), going to burn + liquidity. Below 1%, fee is zero. You always see the receipt before you sell.",
+     healthier:function(n){return n+" of 10 checks came back with healthier signs.";},
+     gapsFound:function(n){return n+" gap(s) found — biggest first.";},
+     projectLabel:"Project", scoreLine:function(s,b){return "Score: "+s+"/100 — "+b;}},
+ pt:{urgent:"Você disse que há dinheiro que muda a vida / tesouraria em jogo e sua nota tem lacunas reais. Trate o plano abaixo como trabalho desta semana, não de algum dia — e considere multisig, para nenhum erro ou aparelho sozinho mover tudo.",
+     shieldFormula:"A regra, em uma linha: se o preço cai ≥1% em 24h, a taxa de venda = queda × 10 (queda de 1,5% → taxa de 15%; queda de 10% → 100%), indo para queima + liquidez. Abaixo de 1%, taxa zero. Você sempre vê o recibo antes de vender.",
+     healthier:function(n){return n+" de 10 checagens voltaram com sinais mais saudáveis.";},
+     gapsFound:function(n){return n+" lacuna(s) encontrada(s) — maiores primeiro.";},
+     projectLabel:"Projeto", scoreLine:function(s,b){return "Nota: "+s+"/100 — "+b;}}
+};
+
+var state = {
+  lang:"en", tool:"quantum", projectName:"",
+  quantum:{step:-1,answers:[]},
+  rug:{step:-1,answers:[]}
+};
+var panel = document.getElementById("tool-panel");
+function t(k){return UI[state.lang][k];}
+function x(k){return EXTRA[state.lang][k];}
+function L(obj){return obj[state.lang];}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function questions(tool){return tool==="quantum"?QUANTUM:RUG;}
+function toast(msg){
+  var el=document.getElementById("toast"); el.textContent=msg; el.classList.add("show");
+  clearTimeout(toast._h); toast._h=setTimeout(function(){el.classList.remove("show");},3200);
+}
+
+function applyLang(lang){
+  state.lang=lang;
+  document.documentElement.lang = lang==="pt"?"pt-BR":"en";
+  document.getElementById("lang-en").setAttribute("aria-pressed",lang==="en"?"true":"false");
+  document.getElementById("lang-pt").setAttribute("aria-pressed",lang==="pt"?"true":"false");
+  var nodes=document.querySelectorAll("[data-i18n]");
+  for(var i=0;i<nodes.length;i++){var k=nodes[i].getAttribute("data-i18n"); if(UI[lang][k]) nodes[i].textContent=UI[lang][k];}
+  var htmlNodes=document.querySelectorAll("[data-i18n-html]");
+  for(var j=0;j<htmlNodes.length;j++){var k2=htmlNodes[j].getAttribute("data-i18n-html"); if(UI[lang][k2]) htmlNodes[j].innerHTML=UI[lang][k2];}
+  renderPanel();
+}
+document.getElementById("lang-en").addEventListener("click",function(){applyLang("en");});
+document.getElementById("lang-pt").addEventListener("click",function(){applyLang("pt");});
+
+function selectTool(tool,scroll){
+  state.tool=tool;
+  document.getElementById("card-quantum").setAttribute("aria-pressed",tool==="quantum"?"true":"false");
+  document.getElementById("card-rug").setAttribute("aria-pressed",tool==="rug"?"true":"false");
+  renderPanel();
+  if(scroll) panel.scrollIntoView({behavior:"instant",block:"start"});
+}
+document.getElementById("card-quantum").addEventListener("click",function(){selectTool("quantum",true);});
+document.getElementById("card-rug").addEventListener("click",function(){selectTool("rug",true);});
+
+function renderPanel(){
+  var st=state[state.tool];
+  if(st.step<0) renderIntro();
+  else if(st.step>=questions(state.tool).length) renderResult();
+  else renderQuestion();
+}
+
+function renderIntro(){
+  var isQ=state.tool==="quantum";
+  var bullets=(isQ?t("qIntroBullets"):t("rIntroBullets")).map(function(b){return "<li>"+esc(b)+"</li>";}).join("");
+  var nameField=isQ?"":
+    '<div class="field"><label for="project-name">'+esc(t("projectNameLabel"))+' <span class="hint">— '+esc(t("projectNameHint"))+'</span></label>'+
+    '<input id="project-name" type="text" maxlength="60" autocomplete="off" placeholder="'+esc(t("projectNamePh"))+'" value="'+esc(state.projectName)+'"></div>';
+  panel.innerHTML=
+    "<h2>"+esc(isQ?t("qIntroTitle"):t("rIntroTitle"))+"</h2>"+
+    '<p class="sub">'+esc(isQ?t("qIntroSub"):t("rIntroSub"))+"</p>"+
+    '<ul class="check-list">'+bullets+"</ul>"+nameField+
+    '<div class="btn-row"><button type="button" class="btn btn-primary" id="start-btn">'+esc(isQ?t("qStart"):t("rStart"))+" →</button></div>"+
+    '<p class="semantics">'+esc(isQ?t("qSemantics"):t("rSemantics"))+"</p>";
+  document.getElementById("start-btn").addEventListener("click",function(){
+    if(!isQ){var inp=document.getElementById("project-name"); state.projectName=inp?inp.value.trim():"";}
+    state[state.tool].step=0; renderPanel();
+    panel.scrollIntoView({behavior:"instant",block:"start"});
+  });
+}
+
+function renderQuestion(){
+  var tool=state.tool, st=state[tool], qs=questions(tool), i=st.step, q=qs[i];
+  var pct=Math.round((i)/qs.length*100);
+  var opts=q.options.map(function(o,idx){
+    var label=state.lang==="pt"?o[2]:o[1];
+    var sel=st.answers[i]===idx;
+    return '<button type="button" class="option'+(sel?" selected":"")+'" data-idx="'+idx+'" aria-pressed="'+(sel?"true":"false")+'"><span class="dot" aria-hidden="true"></span><span>'+esc(label)+"</span></button>";
+  }).join("");
+  panel.innerHTML=
+    '<div class="progress-wrap"><div class="progress-top"><span class="mono">'+esc(t("questionOf")(i+1,qs.length))+'</span><span>'+esc(tool==="quantum"?"Quantum Score":"Anti-Rug Score")+'</span></div>'+
+    '<div class="progress" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width:'+pct+'%"></div></div></div>'+
+    '<p class="q-text">'+esc(L(q.q))+"</p>"+
+    '<p class="q-help">'+esc(L(q.help))+" "+esc(t("pickOne"))+"</p>"+
+    '<div class="options">'+opts+"</div>"+
+    '<div class="quiz-nav"><button type="button" class="btn btn-ghost" id="back-btn">'+esc(t("back"))+"</button>"+
+    '<button type="button" class="btn btn-primary" id="next-btn" '+(st.answers[i]===undefined?"disabled style=\"opacity:.45\"":"")+">"+esc(i===qs.length-1?t("seeResult"):t("next"))+"</button></div>";
+  var optBtns=panel.querySelectorAll(".option");
+  for(var k=0;k<optBtns.length;k++){
+    optBtns[k].addEventListener("click",function(){
+      var idx=parseInt(this.getAttribute("data-idx"),10);
+      st.answers[i]=idx;
+      for(var m=0;m<optBtns.length;m++){optBtns[m].classList.toggle("selected",m===idx);optBtns[m].setAttribute("aria-pressed",m===idx?"true":"false");}
+      var nb=document.getElementById("next-btn"); if(nb){nb.disabled=false;nb.style.opacity="";}
+      setTimeout(function(){advance();},220);
+    });
+  }
+  document.getElementById("back-btn").addEventListener("click",function(){
+    st.step=i-1; renderPanel();
+    panel.scrollIntoView({behavior:"instant",block:"start"});
+  });
+  document.getElementById("next-btn").addEventListener("click",function(){
+    if(st.answers[i]!==undefined) advance();
+  });
+  function advance(){
+    if(st.step!==i) return;
+    st.step=i+1; renderPanel();
+    panel.scrollIntoView({behavior:"instant",block:"start"});
+  }
+}
+
+function compute(tool){
+  var qs=questions(tool), st=state[tool], score=0, gaps=[], healthy=0;
+  qs.forEach(function(q,i){
+    var idx=st.answers[i]; if(idx===undefined) return;
+    var o=q.options[idx]; score+=o[0];
+    if(q.weight>0){
+      var lost=q.weight-o[0];
+      var risk=state.lang==="pt"?o[4]:o[3];
+      var action=state.lang==="pt"?o[6]:o[5];
+      if(risk && lost>0) gaps.push({q:q,opt:o,lost:lost,ratio:o[0]/q.weight,risk:risk,action:action||null,answerLabel:state.lang==="pt"?o[2]:o[1]});
+      else healthy++;
+    }
+  });
+  gaps.sort(function(a,b){return b.lost-a.lost;});
+  score=Math.max(0,Math.min(100,Math.round(score)));
+  var band=BANDS[tool].filter(function(b){return score<=b.max;})[0]||BANDS[tool][BANDS[tool].length-1];
+  return {score:score,band:band,gaps:gaps,healthy:healthy};
+}
+function renderResult(){
+  var tool=state.tool, isQ=tool==="quantum", r=compute(tool);
+  var C=2*Math.PI*84;
+  var title=isQ?"Quantum Score":"Anti-Rug Score";
+  var proj=(!isQ&&state.projectName)?" · "+esc(state.projectName):"";
+  var html=
+   '<div class="result-head">'+
+    '<div class="ring-wrap"><svg width="196" height="196" viewBox="0 0 196 196" aria-hidden="true">'+
+      '<circle class="ring-track" cx="98" cy="98" r="84"></circle>'+
+      '<circle class="ring-fill" id="ring-fill" cx="98" cy="98" r="84" stroke="'+r.band.color+'" stroke-dasharray="'+C+'" stroke-dashoffset="'+C+'"></circle></svg>'+
+      '<div class="ring-center"><div class="ring-score" id="ring-score">0</div><div class="ring-of">/ 100</div></div></div>'+
+    "<div><span class=\"band "+r.band.cls+"\">"+esc(L(r.band.name))+"</span>"+
+      "<h2>"+esc(t("yourScore"))+": "+esc(title)+proj+"</h2>"+
+      "<p>"+esc(L(r.band.text))+"</p>"+
+      '<p class="semantics">'+esc(isQ?t("qSemantics"):t("rSemantics"))+"</p></div></div>";
+
+  if(isQ){
+    var urgent=state.quantum.answers[8]===2 && r.score<70;
+    if(urgent) html+='<div class="explain" style="margin-top:18px"><p>'+esc(x("urgent"))+"</p></div>";
+    html+='<h3 class="section-title">'+esc(t("topRisks"))+"</h3>";
+    if(r.gaps.length===0){
+      html+='<div class="all-clear">'+esc(state.lang==="pt"?"Nenhuma lacuna relevante detectada nas suas respostas. Mantenha o ritmo de revisão — prontidão é manutenção.":"No meaningful gaps detected in your answers. Keep the review rhythm — readiness is maintenance.")+"</div>";
+    }else{
+      html+='<p class="sub" style="margin-bottom:14px">'+esc(t("topRisksSub"))+"</p><div class=\"risk-list\">"+
+        r.gaps.slice(0,3).map(function(g){
+          var sev=g.ratio<=0.35?"red":"amber";
+          return '<article class="risk"><h3><span class="tag '+sev+'">'+esc(t("riskTag"))+' · −'+g.lost+' pts</span>'+esc(g.answerLabel)+"</h3><p>"+esc(g.risk)+"</p></article>";
+        }).join("")+"</div>";
+      var actions=r.gaps.filter(function(g){return g.action;}).slice(0,5);
+      if(actions.length){
+        html+='<h3 class="section-title">'+esc(t("actionPlan"))+'</h3><ol class="steps">'+
+          actions.map(function(g){return "<li><span>"+esc(g.action)+"</span></li>";}).join("")+"</ol>";
+      }
+    }
+    html+='<h3 class="section-title">'+esc(t("quantumExplainTitle"))+'</h3><div class="explain"><h3>ECDSA → ECDSA + ML-DSA-65</h3>'+
+      QUANTUM_EXPLAIN[state.lang].map(function(p){return "<p>"+esc(p)+"</p>";}).join("")+"</div>";
+  }else{
+    html+='<p class="semantics" style="margin-top:14px">'+esc(x("healthier")(r.healthy))+"</p>";
+    html+='<h3 class="section-title">'+esc(t("alertsTitle"))+"</h3>";
+    if(r.gaps.length===0){
+      html+='<div class="all-clear">'+esc(t("noAlerts"))+"</div>";
+    }else{
+      html+='<p class="sub" style="margin-bottom:14px">'+esc(x("gapsFound")(r.gaps.length))+'</p><div class="risk-list">'+
+        r.gaps.map(function(g){
+          var sev=g.ratio<=0.35?"red":"amber";
+          var tag=g.ratio<=0.35?t("alertTag"):t("watchTag");
+          return '<article class="risk"><h3><span class="tag '+sev+'">'+esc(tag)+' · −'+g.lost+' pts</span>'+esc(L(g.q.q))+"</h3><p><strong style=\"color:var(--ink)\">"+esc(g.answerLabel)+".</strong> "+esc(g.risk)+"</p></article>";
+        }).join("")+"</div>";
+    }
+    var shieldItems=r.gaps.slice(0,4).filter(function(g){return g.q.shield;});
+    html+='<h3 class="section-title">'+esc(t("shieldTitle"))+'</h3><div class="explain"><h3>AntiDump Shield</h3><p>'+esc(x("shieldFormula"))+"</p>"+
+      shieldItems.map(function(g){return "<p>• "+esc(L(g.q.shield))+"</p>";}).join("")+"</div>";
+  }
+
+  html+='<div class="btn-row" style="margin-top:30px">'+
+    '<button type="button" class="btn btn-primary" id="copy-btn">'+esc(t("copyReport"))+"</button>"+
+    '<button type="button" class="btn btn-ghost" id="png-btn">'+esc(t("downloadPng"))+"</button>"+
+    '<button type="button" class="btn btn-ghost" id="redo-btn">'+esc(t("redo"))+"</button>"+
+    '<button type="button" class="btn btn-ghost" id="other-btn">'+esc(t("otherTool"))+"</button></div>";
+
+  panel.innerHTML=html;
+
+  var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var ring=document.getElementById("ring-fill"), num=document.getElementById("ring-score");
+  var target=C*(1-r.score/100);
+  if(reduced){ring.style.strokeDashoffset=target;num.textContent=r.score;}
+  else{
+    requestAnimationFrame(function(){requestAnimationFrame(function(){ring.style.strokeDashoffset=target;});});
+    var t0=null;
+    function tick(ts){if(!t0)t0=ts;var p=Math.min(1,(ts-t0)/900);num.textContent=Math.round(r.score*p);if(p<1)requestAnimationFrame(tick);}
+    requestAnimationFrame(tick);
+  }
+  document.getElementById("copy-btn").addEventListener("click",function(){copyReport(tool,r);});
+  document.getElementById("png-btn").addEventListener("click",function(){downloadPng(tool,r);});
+  document.getElementById("redo-btn").addEventListener("click",function(){
+    state[tool].step=-1;state[tool].answers=[];renderPanel();
+    panel.scrollIntoView({behavior:"instant",block:"start"});
+  });
+  document.getElementById("other-btn").addEventListener("click",function(){
+    selectTool(isQ?"rug":"quantum",true);
+  });
+}
+
+function buildReport(tool,r){
+  var isQ=tool==="quantum", lines=[];
+  lines.push("ZER0 Tools — "+(isQ?"Quantum Score":"Anti-Rug Score"));
+  if(!isQ&&state.projectName) lines.push(x("projectLabel")+": "+state.projectName);
+  lines.push(x("scoreLine")(r.score,L(r.band.name)));
+  lines.push(isQ?t("qSemantics"):t("rSemantics"));
+  lines.push("");
+  lines.push(L(r.band.text));
+  if(r.gaps.length){
+    lines.push("");lines.push(isQ?t("topRisks"):t("alertsTitle"));
+    (isQ?r.gaps.slice(0,3):r.gaps).forEach(function(g,i){
+      lines.push((i+1)+". ["+g.answerLabel+"] "+g.risk);
+    });
+  }
+  if(isQ){
+    var actions=r.gaps.filter(function(g){return g.action;}).slice(0,5);
+    if(actions.length){lines.push("");lines.push(t("actionPlan"));
+      actions.forEach(function(g,i){lines.push((i+1)+". "+g.action);});}
+  }else{
+    lines.push("");lines.push(t("shieldTitle"));lines.push(x("shieldFormula"));
+  }
+  lines.push("");lines.push(t("checkedWith")+" · @zer0blockchain");
+  lines.push(t("reportFooter"));
+  return lines.join("\n");
+}
+function copyReport(tool,r){
+  var text=buildReport(tool,r);
+  function done(){toast(t("copied"));}
+  function fail(){
+    var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");done();}catch(e){toast(t("copyFail"));}
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,fail);
+  }else fail();
+}
+
+function wrapText(ctx,text,maxW){
+  var words=text.split(" "),lines=[],line="";
+  words.forEach(function(w){
+    var test=line?line+" "+w:w;
+    if(ctx.measureText(test).width>maxW&&line){lines.push(line);line=w;}else line=test;
+  });
+  if(line)lines.push(line);
+  return lines;
+}
+function downloadPng(tool,r){
+  var isQ=tool==="quantum";
+  var cv=document.createElement("canvas");cv.width=1080;cv.height=1350;
+  var c=cv.getContext("2d");
+  c.fillStyle="#050505";c.fillRect(0,0,1080,1350);
+  c.fillStyle="#141210";
+  for(var gx=40;gx<1080;gx+=52)for(var gy=40;gy<1350;gy+=52){c.beginPath();c.arc(gx,gy,2.5,0,7);c.fill();}
+  c.fillStyle="#F7931A";c.fillRect(0,0,1080,14);
+  var font=function(w,s){return w+" "+s+"px -apple-system,'Segoe UI',Roboto,Arial,sans-serif";};
+  c.textBaseline="alphabetic";
+  c.font=font(900,84);c.fillStyle="#f5f2ec";c.fillText("ZER",72,150);
+  var w=c.measureText("ZER").width;c.fillStyle="#F7931A";c.fillText("0",72+w,150);
+  c.font=font(800,34);c.fillStyle="#a8a29a";c.fillText("TOOLS",72+w+c.measureText("0").width+26,150);
+  c.font=font(400,33);c.fillStyle="#a8a29a";
+  c.fillText(state.lang==="pt"?"a blockchain que você minera pelo celular":"the blockchain you mine from your phone",72,205);
+  c.font=font(800,40);c.fillStyle="#F7931A";
+  var title=(isQ?"QUANTUM SCORE":"ANTI-RUG SCORE")+(!isQ&&state.projectName?" · "+state.projectName.toUpperCase():"");
+  wrapText(c,title,936).slice(0,2).forEach(function(ln,i){c.fillText(ln,72,320+i*50);});
+  c.font=font(900,330);c.fillStyle=r.band.color;
+  var scoreStr=String(r.score);c.fillText(scoreStr,64,720);
+  var sw=c.measureText(scoreStr).width;
+  c.font=font(800,64);c.fillStyle="#6f6a63";c.fillText("/100",84+sw,720);
+  c.font=font(900,58);c.fillStyle="#f5f2ec";
+  wrapText(c,L(r.band.name),936).slice(0,2).forEach(function(ln,i){c.fillText(ln,72,830+i*68);});
+  c.font=font(400,35);c.fillStyle="#a8a29a";
+  var sub=isQ?(state.lang==="pt"?"Nota de prontidão — maior é melhor.":"Readiness score — higher is better.")
+             :(state.lang==="pt"?"Sinais de segurança — maior é mais saudável.":"Safety signs — higher is healthier.");
+  wrapText(c,sub,936).forEach(function(ln,i){c.fillText(ln,72,985+i*46);});
+  c.strokeStyle="#383838";c.lineWidth=2;c.beginPath();c.moveTo(72,1140);c.lineTo(1008,1140);c.stroke();
+  c.font=font(800,42);c.fillStyle="#F7931A";c.fillText("@zer0blockchain",72,1215);
+  c.font=font(400,33);c.fillStyle="#a8a29a";
+  c.fillText(state.lang==="pt"?"ZER0, com zero. Ferramenta gratuita e educacional.":"ZER0, with a zero. Free educational tool.",72,1275);
+  function save(blob){
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download=(isQ?"zer0-quantum-score-":"zer0-anti-rug-score-")+r.score+".png";
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+    toast(t("pngDone"));
+  }
+  if(cv.toBlob)cv.toBlob(save,"image/png");
+  else{var a2=document.createElement("a");a2.href=cv.toDataURL("image/png");a2.download="zer0-score.png";a2.click();toast(t("pngDone"));}
+}
+
+/* CTA links (configurable at the top of this script) */
+(function(){
+  var cohort=document.getElementById("cta-cohort"),work=document.getElementById("cta-workbook");
+  cohort.href=CONFIG.cohortWaitlistUrl;work.href=CONFIG.workbookWaitlistUrl;
+  [cohort,work].forEach(function(a){
+    a.addEventListener("click",function(e){
+      if(a.getAttribute("href")==="#"){e.preventDefault();toast(t("waitlistSoon"));}
+    });
+  });
+})();
+
+applyLang("en");
+</script>
+</body>
+</html>
