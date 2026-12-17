@@ -357,6 +357,10 @@ export default function App() {
         {/* OPEN AUDIT */}
         <Section id="audit" kick="Open Audit, Always On" title="Security as a public process, not a purchased stamp.">
           <p style={lede}>Bitcoin never bought an audit seal. It built a community that reviews — open code, public discussion, massive automated testing, and fifteen years of exposure. We are building ours from day one, with adversarial AIs and paid hunters added on top. Our code is open, our tests are public, our security reports are public, and we pay in ZER0 whoever finds a flaw — permanently, not just at launch.</p>
+          <p style={{ marginTop: 18 }}>
+            <a href="https://github.com/zer0blockchain1/zer0-chain" target="_blank" rel="noreferrer" style={{ display: 'inline-block', background: ORANGE, color: '#000', fontWeight: 900, padding: '12px 20px', borderRadius: 999, textDecoration: 'none' }}>Read the code on GitHub →</a>
+            <span style={{ color: '#aaa', fontSize: 13.5, marginLeft: 12 }}>Reference chain, tests and audit round #1 — public, Apache-2.0.</span>
+          </p>
           <div style={{ ...grid(210), marginTop: 26 }}>
             {[
               ['1 · Open code', 'Public repository, open license, every relevant change explained in the open. No module merges without tests. Security decisions are recorded publicly.'],
