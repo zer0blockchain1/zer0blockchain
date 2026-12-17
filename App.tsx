@@ -17,7 +17,7 @@ const GUMROAD = 'https://zer0blockchain.gumroad.com/l/be-your-own-bank'
 
 const NAV = [
   ['Ecosystem', '#ecosystem'], ['Live today', '#live'], ['Technology', '#tech'],
-  ['Tokenomics', '#tokenomics'], ['Roadmap', '#roadmap'], ['Whitepaper', '#whitepaper'], ['FAQ', '#faq'],
+  ['Tokenomics', '#tokenomics'], ['Roadmap', '#roadmap'], ['Whitepaper', '#whitepaper'], ['Open Audit', '#audit'], ['FAQ', '#faq'],
 ] as const
 
 const SOCIALS = [
@@ -351,6 +351,62 @@ export default function App() {
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 16 }}>
             <a href="/tools" style={btn}><FileText size={16} /> Try the free tools</a>
             <a href="/links" style={btnGhost}>All official links</a>
+          </div>
+        </Section>
+
+        {/* OPEN AUDIT */}
+        <Section id="audit" kick="Open Audit, Always On" title="Security as a public process, not a purchased stamp.">
+          <p style={lede}>Bitcoin never bought an audit seal. It built a community that reviews — open code, public discussion, massive automated testing, and fifteen years of exposure. We are building ours from day one, with adversarial AIs and paid hunters added on top. Our code is open, our tests are public, our security reports are public, and we pay in ZER0 whoever finds a flaw — permanently, not just at launch.</p>
+          <div style={{ ...grid(210), marginTop: 26 }}>
+            {[
+              ['1 · Open code', 'Public repository, open license, every relevant change explained in the open. No module merges without tests. Security decisions are recorded publicly.'],
+              ['2 · Automated testing', 'Unit tests per module, property-based invariants the machine tries to break, continuous fuzzing of transactions and parsers, and economic simulations under extreme scenarios.'],
+              ['3 · Multi-AI adversarial review', 'Different AI models in different roles: one writes, one reviews, one attacks as an adversary, one checks the math. Attack prompts run on every relevant change, and every report is published.'],
+              ['4 · Public testnet, break it', 'The public testnet opens with named break-it challenges per module — drain the test Vault, break the Shield cap. Every finding becomes a permanent regression test.'],
+              ['5 · Permanent bug bounty', 'A continuous program, not a one-off campaign. Responsible disclosure, public hunter ranking, and credit in every report.'],
+            ].map(([t, d]) => (
+              <div key={t} style={card}>
+                <ShieldCheck size={20} color={ORANGE} />
+                <div style={{ fontWeight: 800, fontSize: 16, marginTop: 10 }}>{t}</div>
+                <div style={{ color: '#aaa', fontSize: 13.5, lineHeight: 1.65, marginTop: 7 }}>{d}</div>
+              </div>
+            ))}
+          </div>
+          <div style={{ ...card, marginTop: 14 }}>
+            <div style={{ fontWeight: 800, fontSize: 16 }}>Bug bounty — paid in ZER0, forever</div>
+            <div style={{ ...grid(200), marginTop: 14 }}>
+              {[
+                ['Critical', 'up to 250,000 ZER0', 'Steal funds, mint beyond supply, break the Shield at scale.'],
+                ['High', 'up to 50,000 ZER0', 'Freeze other people\u2019s funds, manipulate emission or the DEX for profit.'],
+                ['Medium', 'up to 10,000 ZER0', 'Denial of service, data leak, partial bypass.'],
+                ['Low', 'up to 2,000 ZER0', 'Bugs without direct financial impact, plus public recognition.'],
+              ].map(([sev, amt, ex]) => (
+                <div key={sev} style={{ border: '1px solid #222', borderRadius: 14, padding: 14 }}>
+                  <div style={{ fontWeight: 800, color: ORANGE }}>{sev}</div>
+                  <div style={{ fontWeight: 900, fontSize: 17, marginTop: 4 }}>{amt}</div>
+                  <div style={{ color: '#aaa', fontSize: 13, lineHeight: 1.6, marginTop: 6 }}>{ex}</div>
+                </div>
+              ))}
+            </div>
+            <p style={{ color: '#aaa', fontSize: 13.5, lineHeight: 1.7, margin: '14px 0 0' }}>Rewards come from a dedicated reserve of up to 5,000,000 ZER0 — 0.5% of supply, inside the 30% treasury — plus future recycling of DEX and Shield fees. The supply cap never moves: if the reserve runs out, the program pauses publicly instead of minting new coins. Report privately first, we fix within an embargo window of up to 90 days, then publish the finding with your credit.</p>
+          </div>
+          <div style={{ ...grid(300), marginTop: 14 }}>
+            <div style={card}>
+              <div style={{ fontWeight: 800, fontSize: 16 }}>Public go / no-go criteria</div>
+              <div style={{ color: '#aaa', fontSize: 14, lineHeight: 1.75, marginTop: 8 }}>
+                <p style={{ margin: '0 0 10px' }}><b style={{ color: '#fff' }}>Testnet opens</b> only with tests green, zero critical findings open, and security reports published.</p>
+                <p style={{ margin: '0 0 10px' }}><b style={{ color: '#fff' }}>Mainnet opens</b> only after at least 21 days of public testnet with no critical finding open, the bounty operating, and a second multi-AI round on the frozen code.</p>
+                <p style={{ margin: 0 }}><b style={{ color: '#fff' }}>If we miss a criterion,</b> we delay and announce at least 14 days ahead with a new date. No silent delay, no launching on doubt.</p>
+              </div>
+            </div>
+            <div style={card}>
+              <div style={{ fontWeight: 800, fontSize: 16 }}>Honest limits</div>
+              <div style={{ color: '#aaa', fontSize: 14, lineHeight: 1.75, marginTop: 8 }}>
+                <p style={{ margin: '0 0 10px' }}>We will never call ZER0 hack-proof or 100% safe. Open audit lowers risk; it does not erase it. We show what was tested, what was found, and what was fixed.</p>
+                <p style={{ margin: '0 0 10px' }}>For post-quantum signatures we use established cryptography libraries, not home-grown crypto, until specialized human review says otherwise.</p>
+                <p style={{ margin: 0 }}>A paid human audit joins later, funded by revenue, as an extra layer — not as a toll booth before we are allowed to exist.</p>
+              </div>
+            </div>
           </div>
         </Section>
 
