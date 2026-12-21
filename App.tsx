@@ -28,13 +28,7 @@ const SOCIALS = [
 ] as const
 
 function Logo({ size = 42 }: { size?: number }) {
-  const [ok, setOk] = useState(true)
-  if (!ok) {
-    return (
-      <div aria-label="ZER0" style={{ width: size, height: size, borderRadius: 12, background: '#111', border: `1px solid ${ORANGE}`, display: 'grid', placeItems: 'center', fontWeight: 900, color: ORANGE, flexShrink: 0 }}>Z0</div>
-    )
-  }
-  return <img src="/logo.png" alt="ZER0 logo" onError={() => setOk(false)} style={{ width: size, height: size, borderRadius: 12, objectFit: 'cover', display: 'block', flexShrink: 0 }} />
+  return <img src="/logo.png" alt="ZER0 logo"  style={{ width: size, height: size, borderRadius: 12, objectFit: 'cover', display: 'block', flexShrink: 0 }} />
 }
 
 const card: React.CSSProperties = { background: '#0B0B0B', border: '1px solid #222', borderRadius: 18, padding: 20 }
