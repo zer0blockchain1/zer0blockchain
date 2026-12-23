@@ -53,10 +53,10 @@
   </a>
 
   <div class="grid">
-    <a class="btn" href="https://www.instagram.com/zer0blockchain/"><strong>Instagram</strong><span>@zer0blockchain</span></a>
-    <a class="btn" href="https://www.threads.net/@zer0blockchain"><strong>Threads</strong><span>@zer0blockchain</span></a>
-    <a class="btn" href="https://x.com/zer0blockchain1"><strong>X</strong><span>@zer0blockchain1</span></a>
-    <a class="btn" href="https://www.reddit.com/user/zer0blockchain1/"><strong>Reddit</strong><span>u/zer0blockchain1</span></a>
+    <a class="btn" data-network="instagram" href="https://www.instagram.com/zer0blockchain/"><strong>Instagram</strong><span>@zer0blockchain</span></a>
+    <a class="btn" data-network="threads" href="https://www.threads.net/@zer0blockchain"><strong>Threads</strong><span>@zer0blockchain</span></a>
+    <a class="btn" data-network="x" href="https://x.com/zer0blockchain1"><strong>X</strong><span>@zer0blockchain1</span></a>
+    <a class="btn" data-network="reddit" href="https://www.reddit.com/user/zer0blockchain1/"><strong>Reddit</strong><span>u/zer0blockchain1</span></a>
   </div>
 
   <div class="warn">We will never ask for your seed phrase, private keys or passwords — and we never sell anything by DM. If someone does, it is not us.</div>
@@ -67,5 +67,5 @@
     ZER0, with a zero.
   </footer>
 </main>
-</body>
+<script> (function () {   var src = (new URLSearchParams(window.location.search).get('src') || '').toLowerCase();   if (!src) return;   var el = document.querySelector('[data-network="' + src + '"]');   if (el) el.remove(); })(); </script> </body>
 </html>
